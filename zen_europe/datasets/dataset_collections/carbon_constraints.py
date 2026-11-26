@@ -4,6 +4,10 @@ from typing import TYPE_CHECKING, Any, Dict, cast
 
 import pandas as pd
 
+from zen_europe.utils.spatial_reaggregation import (
+    retained_population_fractions,
+)
+
 from zen_europe.datasets.datasets.energy_system.desnz_ghg_inventory import (
     DESNZGreenhouseGasInventory,
 )
@@ -66,32 +70,59 @@ class CarbonConstraints(DatasetCollection):
             ),
             "global_carbon_budget": GlobalCarbonBudget(source_path=self.source_path),
         }
+    
+    def _represented_countries(self,energy_system: EnergySystem) -> list[str]:
+        representation = energy_system.model.spatial_representation
+        return sorted(representation.geometries["country"].unique())
+
+
+    def _population_scope(self, energy_system: EnergySystem):
+        return retained_population_fractions(
+            energy_system.model.spatial_representation,
+            self.source_path,
+        )
+
+    def _emissions_metadata(self, energy_system: EnergySystem) -> dict:
+        countries = self._represented_countries(energy_system)
+        metadata = {}
+        if any(country != "UK" for country in countries):
+            metadata["eea_ghg_inventory"] = self.data["eea_ghg_inventory"].metadata
+        if "UK" in countries:
+            metadata["desnz_ghg_inventory"] = self.data["desnz_ghg_inventory"].metadata
+        return metadata
 
     def calculate_carbon_budget(self, energy_system: EnergySystem) -> Attribute:
         """
         Calculate the remaining carbon budget for the energy system.
         """
+        fractions, _, scope_sources = self._population_scope(energy_system)
         global_budget = self.get_remaining_global_carbon_budget()
-        share = self.calculate_budget_share_egal(energy_system)
+        share = self.calculate_budget_share_egal(energy_system, fractions)
         budget_europe = global_budget * share
         sector_share = self.calculate_sector_share(energy_system)
-        sector_budget = (
-            budget_europe * sector_share.loc[self.settings.time.reference_year]
-        )
+        sector_budget = (budget_europe * sector_share.loc[self.settings.time.reference_year])
         attr = energy_system.carbon_emissions_budget
+        metadata = self._emissions_metadata(energy_system)
+        for key in ("worldbank_population", "ipcc_ar6", "global_carbon_budget"):
+            metadata[key] = self.data[key].metadata
         attr.set_data(
             default_value=sector_budget,
             source=SourceInformation(
                 description=(
                     "The remaining carbon budget is calculated based on the "
                     "remaining global carbon budget from the IPCC AR6 report, "
-                    "the population share of Europe, and the sectoral emissions "
-                    "from the EEA GHG inventory and the DESNZ GHG inventory (UK)."
+                    "the represented population share, and the sectoral emissions "
+                    "from the represented countries' EEA or DESNZ inventories. "
+                    "Partial-country population shares are fixed at the GHSL 2020 "
+                    "spatial distribution and scale national World Bank trajectories. "
+                    "The sector-share multiplier still uses complete national inventories."
                 ),
-                metadata=self.metadata,
+                metadata=metadata,
             ),
             unit="gigatons",
         )
+        for source in scope_sources:
+            attr.add_source(source)
         return attr
 
     def calculate_sector_share(self, energy_system: EnergySystem) -> pd.Series:
@@ -103,43 +134,85 @@ class CarbonConstraints(DatasetCollection):
         sector_emissions = self.calculate_sector_emissions(energy_system)
         total_emissions = self.calculate_total_emissions(energy_system)
         return sector_emissions / total_emissions
-
-    def calculate_sector_emissions(self, energy_system: EnergySystem) -> pd.Series:
+    
+    def calculate_sector_emissions(self, energy_system: EnergySystem, population_fractions: pd.Series | None = None) -> pd.Series:
         """
         Calculate the CO2 emissions of the modeled sectors, in Gt by year,
         summed over the EEA GHG inventory and the DESNZ GHG inventory (UK).
+        National sector emissions, optionally scaled for a partial scope.
         """
-        eea_ghg_inventory = cast(
-            EEAGreenhouseGasInventory, self.data["eea_ghg_inventory"]
-        )
-        desnz_ghg_inventory = cast(
-            DESNZGreenhouseGasInventory, self.data["desnz_ghg_inventory"]
-        )
-        set_nodes = energy_system.config.system.set_nodes
+        eea_ghg_inventory = cast(EEAGreenhouseGasInventory, self.data["eea_ghg_inventory"])
+        desnz_ghg_inventory = cast(DESNZGreenhouseGasInventory, self.data["desnz_ghg_inventory"])
+        set_nodes = self._represented_countries(energy_system)
         sectors = list(energy_system.model.sectors)
-        emissions_sectors_EU = eea_ghg_inventory.get_emissions_sectors(
-            sectors, set_nodes
-        )
-        emissions_sectors_UK = desnz_ghg_inventory.get_emissions_sectors(sectors)
-        return emissions_sectors_EU.sum() + emissions_sectors_UK.sum()
 
+        # OLD: UK emissions were added regardless of selected countries:
+        # emissions_sectors_EU = eea_ghg_inventory.get_emissions_sectors(sectors, set_nodes)
+        # emissions_sectors_UK = desnz_ghg_inventory.get_emissions_sectors(sectors)
+        # return emissions_sectors_EU.sum() + emissions_sectors_UK.sum()
+        # Keep this note until the upstream scope issue has been communicated.
+        parts = []
+        for country in set_nodes:
+            if country == "UK":
+                emissions = desnz_ghg_inventory.get_emissions_sectors(sectors).sum(min_count=1)
+            else:
+                emissions = eea_ghg_inventory.get_emissions_sectors(sectors, [country]).sum(min_count=1)
+            factor = 1.0 if population_fractions is None else population_fractions.loc[country]
+            parts.append(emissions * factor)
+        return pd.concat(parts, axis=1).sum(axis=1, min_count=len(parts))
+
+    # def calculate_sector_emissions(self, energy_system: EnergySystem) -> pd.Series:
+    #     """
+    #     Calculate the CO2 emissions of the modeled sectors, in Gt by year,
+    #     summed over the EEA GHG inventory and the DESNZ GHG inventory (UK).
+    #     """
+    #     eea_ghg_inventory = cast(EEAGreenhouseGasInventory, self.data["eea_ghg_inventory"])
+    #     desnz_ghg_inventory = cast(DESNZGreenhouseGasInventory, self.data["desnz_ghg_inventory"])
+    #     set_nodes = energy_system.config.system.set_nodes
+    #     sectors = list(energy_system.model.sectors)
+    #     emissions_sectors_EU = eea_ghg_inventory.get_emissions_sectors(sectors, set_nodes)
+    #     emissions_sectors_UK = desnz_ghg_inventory.get_emissions_sectors(sectors)
+    #     return emissions_sectors_EU.sum() + emissions_sectors_UK.sum()
+    
     def calculate_total_emissions(self, energy_system: EnergySystem) -> pd.Series:
         """
-        Calculate the total CO2 emissions of the modeled nodes, in Gt by
-        year, summed over the EEA GHG inventory and the DESNZ GHG inventory
-        (UK).
+        Calculate the total CO2 emissions of the modeled nodes, in Gt by year, 
+        summed over the EEA GHG inventory and the DESNZ GHG inventory (UK).
         """
-        eea_ghg_inventory = cast(
-            EEAGreenhouseGasInventory, self.data["eea_ghg_inventory"]
-        )
-        desnz_ghg_inventory = cast(
-            DESNZGreenhouseGasInventory, self.data["desnz_ghg_inventory"]
-        )
-        set_nodes = energy_system.config.system.set_nodes
+        eea_ghg_inventory = cast(EEAGreenhouseGasInventory, self.data["eea_ghg_inventory"])
+        desnz_ghg_inventory = cast(DESNZGreenhouseGasInventory, self.data["desnz_ghg_inventory"])
+        set_nodes = self._represented_countries(energy_system)
         sectors = list(energy_system.model.sectors)
-        emissions_total_EU = eea_ghg_inventory.get_emissions_total(set_nodes)
-        emissions_total_UK = desnz_ghg_inventory.get_emissions_total(sectors)
-        return emissions_total_EU + emissions_total_UK
+
+        # OLD: UK totals were added even if UK was outside the model scope:
+        # emissions_total_EU = eea_ghg_inventory.get_emissions_total(set_nodes)
+        # emissions_total_UK = desnz_ghg_inventory.get_emissions_total(sectors)
+        # return emissions_total_EU + emissions_total_UK
+        parts = []
+        non_uk = [country for country in set_nodes if country != "UK"]
+        if non_uk:
+            parts.append(eea_ghg_inventory.get_emissions_total(non_uk))
+        if "UK" in set_nodes:
+            parts.append(desnz_ghg_inventory.get_emissions_total(sectors))
+        return pd.concat(parts, axis=1).sum(axis=1, min_count=len(parts))
+
+    # def calculate_total_emissions(self, energy_system: EnergySystem) -> pd.Series:
+    #     """
+    #     Calculate the total CO2 emissions of the modeled nodes, in Gt by
+    #     year, summed over the EEA GHG inventory and the DESNZ GHG inventory
+    #     (UK).
+    #     """
+    #     eea_ghg_inventory = cast(
+    #         EEAGreenhouseGasInventory, self.data["eea_ghg_inventory"]
+    #     )
+    #     desnz_ghg_inventory = cast(
+    #         DESNZGreenhouseGasInventory, self.data["desnz_ghg_inventory"]
+    #     )
+    #     set_nodes = energy_system.config.system.set_nodes
+    #     sectors = list(energy_system.model.sectors)
+    #     emissions_total_EU = eea_ghg_inventory.get_emissions_total(set_nodes)
+    #     emissions_total_UK = desnz_ghg_inventory.get_emissions_total(sectors)
+    #     return emissions_total_EU + emissions_total_UK
 
     def get_remaining_global_carbon_budget(self) -> float:
         """
@@ -171,26 +244,26 @@ class CarbonConstraints(DatasetCollection):
             end_year=self.settings.time.reference_year - 1,
         )
         return historic_emissions.sum()
-
-    def calculate_budget_share_egal(self, energy_system: EnergySystem) -> float:
+    
+    def calculate_budget_share_egal(self, energy_system: EnergySystem, population_fractions: pd.Series | None = None) -> float:
         """
         Calculate the remaining carbon budget share for each node in the model
-        based on the egalitarian principle.
+        based on the egalitarian principle. (Retained person-years divided by world person-years)
         """
         population = cast(WorldBankPopulation, self.data["worldbank_population"])
-        set_nodes = energy_system.config.system.set_nodes
-        start_year = self.settings.time.reference_year
-        last_year = self.settings.time.last_year
-        share = population.get_population_share(set_nodes, start_year, last_year)
-        return share
-
-    def calculate_carbon_emissions_annual_limit(
-        self, energy_system: EnergySystem
-    ) -> Attribute:
+        if population_fractions is None:
+            population_fractions, _, _ = self._population_scope(energy_system)
+        years = list(range(self.settings.time.reference_year, self.settings.time.last_year + 1))
+        national = population.get_population(population_fractions.index.tolist(), years)
+        world = population.get_population_world(years)
+        return float(national.mul(population_fractions, axis=0).to_numpy().sum() / world.to_numpy().sum())
+    
+    def calculate_carbon_emissions_annual_limit(self, energy_system: EnergySystem) -> Attribute:
         """
         Calculate the annual carbon emissions limit of the modeled sectors.
         """
-        trajectory = self.calculate_emissions_trajectory(energy_system)
+        fractions, _, scope_sources = self._population_scope(energy_system)
+        trajectory = self.calculate_emissions_trajectory(energy_system, fractions)
         attr = energy_system.carbon_emissions_annual_limit
         attr.set_data(
             df=trajectory,
@@ -200,15 +273,20 @@ class CarbonConstraints(DatasetCollection):
                     "between the sectoral emissions at the reference year, "
                     "the Fit for 55 target for 2030 and the 2040 target of "
                     "Regulation (EU) 2026/667 (both relative to 1990), and "
-                    "net zero in the last year."
+                    "net zero in the last year. For partial countries, historical "
+                    "sector emissions in every year (including 1990) are multiplied "
+                    "by the retained GHSL 2020 population fraction. This is an "
+                    "allocation assumption, not an estimate of historical emission locations."
                 ),
-                metadata=self.metadata,
+                metadata=self._emissions_metadata(energy_system),
             ),
             unit="gigatons",
         )
+        for source in scope_sources:
+            attr.add_source(source)
         return attr
 
-    def calculate_emissions_trajectory(self, energy_system: EnergySystem) -> pd.Series:
+    def calculate_emissions_trajectory(self, energy_system: EnergySystem, population_fractions: pd.Series | None = None) -> pd.Series:
         """
         Calculate the annual carbon emissions limit of the modeled sectors
         for every optimization year, in Gt.
@@ -218,7 +296,9 @@ class CarbonConstraints(DatasetCollection):
         2040 reduction targets relative to 1990, and net zero in the last
         year.
         """
-        sector_emissions = self.calculate_sector_emissions(energy_system)
+        if population_fractions is None:
+            population_fractions, _, _ = self._population_scope(energy_system)
+        sector_emissions = self.calculate_sector_emissions(energy_system, population_fractions)
         emissions_1990 = sector_emissions.loc[EU_1990_REFERENCE_YEAR]
         anchor_year = min(
             self.settings.time.reference_year - 1, max(sector_emissions.index)

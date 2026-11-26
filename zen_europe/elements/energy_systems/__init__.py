@@ -1,5 +1,6 @@
-from .zen_europe_nuts0 import EnergySystemNuts0
+from .energy_systems import EnergySystemNuts0, EnergySystemSpatial
 
 __all__ = [
     "EnergySystemNuts0",
+    "EnergySystemSpatial",
 ]

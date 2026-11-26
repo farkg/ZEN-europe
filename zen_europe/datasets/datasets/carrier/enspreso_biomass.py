@@ -61,6 +61,16 @@ class EnspresoBiomassAvailability(EnspresoBiomass):
         return pd.read_excel(self.path, sheet_name="ENER - NUTS0 EnergyCom")
 
     # -------- methods ------------------------
+    
+    def get_national_potentials(self, biomass_types, scenario="ENS_Med"):
+        """Return national PJ/a by country, commodity and snapshot year."""
+        table = self._get_availability_import(biomass_types, scenario)
+    
+        return (
+            table.groupby(["NUTS0", "Energy Commodity", "Year"])["Value"]
+            .sum()
+            .rename_axis(["country", "commodity", "year"])
+        )
 
     def get_availability_import(
         self, element: Carrier, biomass_types: list[str], scenario: str = "ENS_Med"
@@ -387,4 +397,103 @@ class EnspresoBiomassPrice(EnspresoBiomass):
             default_value=default_value,
             unit="Euro/MWh",
             yearly_variations_df=yearly_variation,
+        )
+
+class EnspresoBiomassRegionalAvailability(EnspresoBiomass):
+    """
+    Regional reference distributions; does not define a model attribute.
+    NUTS 2013 source IDs, with older London IDs converted by replacement area.
+    """
+
+    name = "enspreso_biomass_regional_availability"
+
+    def _set_data(self):
+        return pd.read_excel(self.path,sheet_name="ENER - NUTS2 BioCom E")
+
+    def get_reference(self,country,commodity,year,scenario="ENS_Med",reference_commodity="MINBIOWOO"):
+        """Return absolute regional PJ and the reference-selection description."""
+        candidates = [(commodity, int(year), "own year")]
+
+        if int(year) != 2010:
+            candidates.append((commodity, 2010, "own type, 2010"))
+
+        candidates.append((reference_commodity,2010,"specified reference type, 2010"))
+
+        data = self.data
+        country_rows = data.loc[(data["NUTS0"] == country) & (data["Scenario"] == scenario)]
+
+        for kind, reference_year, reason in candidates:
+            rows = country_rows.loc[(country_rows["E-Comm"] == kind) & (country_rows["Year"] == reference_year)]
+
+            # The workbook spells this column "NUST2".
+            # National-only entries cannot provide regional weights.
+            rows = rows.loc[rows["NUST2"].astype(str).str.len().eq(4)]
+
+            values = rows.groupby("NUST2")["NUTS2 Potential available by Bio Commodity"].sum()
+
+            if values.sum() > 0:
+                return values.rename_axis("node_id"), {
+                    "country": country,
+                    "commodity": commodity,
+                    "year": int(year),
+                    "reference_commodity": kind,
+                    "reference_year": reference_year,
+                    "selection": reason,
+                }
+
+        raise ValueError(
+            f"No positive regional reference for "
+            f"{country}/{commodity}/{year}/{scenario}; "
+            f"the specified {reference_commodity}/2010 "
+            "reference is also unavailable."
+        )
+
+    def load_reference_regions(self, values):
+        """
+        Return NUTS 2013 values, repaired polygons and citations.
+        Old London totals are distributed over their NUTS 2013 replacements
+        in proportion to the replacement polygons' equal-area areas.
+        """
+        from zen_europe.utils.spatial_representation import (
+            load_pinned_source_regions,
+        )
+
+        replacements = {
+            "UKI1": ["UKI3", "UKI4"],
+            "UKI2": ["UKI5", "UKI6", "UKI7"],
+        }
+
+        ids = list(dict.fromkeys(node for original in values.index for node in replacements.get(original, [original])))
+
+        regions, metadata = load_pinned_source_regions("NUTS2_2013",self.source_path,ids)
+
+        converted = {}
+        changes = []
+
+        areas = regions.to_crs("ESRI:54009").geometry.area
+
+        for node, value in values.items():
+            targets = replacements.get(node, [node])
+
+            shares = (areas.loc[targets] / areas.loc[targets].sum())
+
+            for target in targets:
+                converted[target] = (converted.get(target, 0.0) + float(value * shares[target]))
+
+            if node in replacements:
+                changes.append(f"{node} allocated to {targets} by polygon area")
+
+        result = pd.Series(converted,name=values.name).rename_axis("node_id")
+
+        if "geometry_processing" in regions:
+            repaired = regions.index[regions["geometry_processing"].eq("make_valid")].tolist()
+
+            if repaired:
+                changes.append(f"NUTS2_2013 source polygons repaired with make_valid: {repaired}")
+
+        return (
+            result,
+            regions.loc[result.index],
+            {"NUTS2_2013": metadata},
+            changes,
         )

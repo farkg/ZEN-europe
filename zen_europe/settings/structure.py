@@ -22,7 +22,7 @@ class StructureSettings(SettingsCategory):
         "remove_technologies": "elements.exclude_elements",
     }
 
-    energy_system: str = "energy_system_nuts0"
+    energy_system: str = "energy_system_spatial"
     set_sectors: list[str] = Field(
         default_factory=lambda: [
             "electricity",

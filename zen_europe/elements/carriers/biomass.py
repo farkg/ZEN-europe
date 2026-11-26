@@ -13,6 +13,7 @@ from zen_europe.datasets.datasets.carrier.enspreso_biomass import (
     EnspresoBiomassPrice,
 )
 from zen_europe.datasets.datasets.financial.ECB import ECBInflation
+from zen_europe.datasets.dataset_collections import biomass_spatial
 
 
 class Biomass(Carrier):
@@ -30,6 +31,30 @@ class Biomass(Carrier):
         "MINBIOWOOW1a",
         "MINBIOMUN1",
     ]
+    # Provisional inclusion shares for the spatial availability calculation.
+    # The six previously selected types remain enabled.
+    _biomass_usable_shares = {
+        "MINBIOAGRW1": 1.0,
+        "MINBIOGAS1": 0.0,
+        "MINBIOFRSR1a": 1.0,
+        "MINBIOCRP11": 0.0,
+        "MINBIOCRP21": 0.0,
+        "MINBIOCRP31": 0.0,
+        "MINBIOCRP41": 0.0,
+        "MINBIOCRP41a": 0.0,
+        "MINBIOLIQ1": 0.0,
+        "MINBIORPS1": 0.0,
+        "MINBIOFRSR1": 0.0,
+        "MINBIOWOO": 1.0,
+        "MINBIOWOOa": 0.0,
+        "MINBIOWOOW1": 1.0,
+        "MINBIOWOOW1a": 1.0,
+        "MINBIOMUN1": 1.0,
+        "MINBIOSLU1": 0.0,
+    }
+    
+    # Explicit reference where no own regional distribution is available.
+    _spatial_reference_commodity = "MINBIOWOO"
 
     def __init__(self, model: Model, power_unit: str = "MW"):
         super().__init__(model=model, power_unit=power_unit)
@@ -40,46 +65,56 @@ class Biomass(Carrier):
         self.get_inflation_rate = ecb.get_inflation_rate
 
     # ----Example of optional methods for overriding default attributes ------
-
+    
     def _set_availability_import(self) -> Attribute:
-        """Return the import availability of biomass from ENSPRESO potentials."""
+        """Return the import availability of biomass from spatially resolved ENSPRESO potentials."""
         if self.settings.availability.annual_cap_biomass_import:
             return self.availability_import
 
-        enspreso = EnspresoBiomassAvailability(self.source_path)
-        attr = enspreso.get_availability_import(
-            element=self, biomass_types=self._biomass_types
+        attr = biomass_spatial.get_availability_import(
+            element=self,
+            usable_shares=self._biomass_usable_shares,
+            reference_commodity=self._spatial_reference_commodity,
         )
+
         if self.settings.scenario.sensitivity_biomass:
             attr.add_scenarios(
                 [
-                    enspreso.get_availability_import_scenario(
+                    biomass_spatial.get_availability_import_scenario(
                         element=self,
-                        biomass_types=self._biomass_types,
+                        usable_shares=self._biomass_usable_shares,
                         name="biomass_low",
                         ens_scenario="ENS_Low",
                         suffix="low",
+                        reference_commodity=(
+                            self._spatial_reference_commodity
+                        ),
                     ),
-                    enspreso.get_availability_import_scenario(
+                    biomass_spatial.get_availability_import_scenario(
                         element=self,
-                        biomass_types=self._biomass_types,
+                        usable_shares=self._biomass_usable_shares,
                         name="biomass_high",
                         ens_scenario="ENS_High",
                         suffix="high",
+                        reference_commodity=(
+                            self._spatial_reference_commodity
+                        ),
                     ),
                 ]
             )
-        return attr
 
+        return attr
+    
     def _set_availability_import_yearly(self) -> Attribute:
-        """Return the import availability of biomass from ENSPRESO potentials."""
+        """Return the import availability of biomass from spatially resolved ENSPRESO potentials."""
         if self.settings.availability.annual_cap_biomass_import:
-            enspreso = EnspresoBiomassAvailability(self.source_path)
-            return enspreso.get_availability_import_yearly(
-                element=self, biomass_types=self._biomass_types
+            return biomass_spatial.get_availability_import_yearly(
+                element=self,
+                usable_shares=self._biomass_usable_shares,
+                reference_commodity=(self._spatial_reference_commodity),
             )
-        else:
-            return self.availability_import_yearly
+    
+        return self.availability_import_yearly
 
     def _set_price_import(self) -> Attribute:
         """Return the import price of biomass from ENSPRESO potentials.
