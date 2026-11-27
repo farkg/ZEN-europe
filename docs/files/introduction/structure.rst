@@ -48,7 +48,7 @@ Temporal resolution
    * - ``time.interval_between_years``
      - 4
      - Years between two optimized years
-   * - ``time.year_time_series``
+   * - ``time.time_series_year``
      - 2019
      - Weather and demand year of the hourly time series
 
@@ -87,6 +87,12 @@ Elements are grouped into sectors. A sector lists the technologies and carriers
 that belong to it and the sectors it cannot exist without. The default
 dataset includes all sectors. They are listed, with their technologies,
 carriers and carrier flows, in :ref:`model_structure.index`.
+
+The sectors ``glass``, ``ceramic``, ``paper`` and ``food`` contain the
+production of these products. Their process heat below 200 °C comes from the
+shared ``industrial_heat`` sector, which
+also holds ``recoverable_waste_heat`` and every technology that consumes or
+produces one of these heat carriers.
 
 Some technologies connect two sectors. They are declared by every sector they
 belong to and are only part of the model when all of these sectors are

@@ -20,9 +20,16 @@ from zen_europe.datasets.dataset_collections import biomass_spatial as bm
 from zen_europe.datasets.datasets.carrier.enspreso_biomass import EnspresoBiomassRegionalAvailability as Regional
 
 
-def citation():
-    return MetaData(name="fixture", title="Synthetic fixture", author=["Test"], publication="Test fixture", publication_year=2020)
-
+def citation(name="fixture"):
+    return MetaData(
+        name=name,
+        title="Synthetic test fixture",
+        author=["Test"],
+        publication="Test fixture",
+        publication_year=2020,
+        url="https://example.org/synthetic-test-fixture",
+        note="Artificial data used only for automated tests.",
+    )
 
 def polygons(ids, shapes, country="CH", version="custom"):
     return gpd.GeoDataFrame({"country": country, "source_version": version},

@@ -1,17 +1,15 @@
 from __future__ import annotations
 
-from typing import TYPE_CHECKING, cast
+from typing import TYPE_CHECKING
 
-import pandas as pd
-
-from zen_europe.datasets.dataset_collections.hydro_existing_capacity import (
-    HydroExistingCapacity,
+from zen_europe.datasets.dataset_collections.hydro_existing_capacity_plant_level import (  # noqa: E501
+    HydroExistingCapacityPlantLevel,
+)
+from zen_europe.datasets.dataset_collections.hydropower_existing_capacities import (
+    HydropowerExistingCapacities,
 )
 from zen_europe.datasets.dataset_collections.lifetime_expectation import (
     LifetimeExpectation,
-)
-from zen_europe.datasets.dataset_collections.run_of_river_hydro_max_load import (
-    RunOfRiverHydroMaxLoad,
 )
 from zen_europe.datasets.dataset_collections.technology_cost_database import (
     TechnologyCostDatabase,
@@ -165,25 +163,31 @@ class RunOfRiverHydro(ConversionTechnology):
 
     def _set_capacity_limit(self) -> Attribute:
         """
-        Sets the capacity limit for run-of-river hydro.
+        Sets the capacity limit for run-of-river hydro to today's fleet, also when
+        existing capacities are not used.
 
         Returns:
             Attribute: An Attribute object containing the capacity limit data.
         """
         attr = self.capacity_limit
-        data = cast(pd.Series, self.capacity_existing.df)
+        hydro_capacities = HydropowerExistingCapacities(
+            settings=self.settings, source_path=self.source_path
+        )
+        data = hydro_capacities.calculate_capacity_existing(self)
         capacity_limit = data.groupby(level=0).sum()
         capacity_limit.name = "capacity_limit"
+        capacity_limit = capacity_limit.reindex(
+            self.model.config.system.set_nodes, fill_value=0
+        )
         attr.set_data(
             df=capacity_limit,
+            default_value=0,
             source=SourceInformation(
                 description=(
                     "The capacity limit is set to the sum of the"
                     "historical capacity additions across all years."
                 ),
-                metadata=cast(
-                    SourceInformation, self.capacity_existing.sources[-1]
-                ).metadata,
+                metadata=hydro_capacities.metadata,
             ),
             unit="GW",
         )
@@ -204,15 +208,17 @@ class RunOfRiverHydro(ConversionTechnology):
             self.settings.investment.use_existing_capacities
             or self.settings.investment.keep_existing_hydro_capacities
         ):
-            hydro_capacity = HydroExistingCapacity(
-                settings=self.settings,
-                source_path=self.source_path,
-                set_nodes=self.model.config.system.set_nodes,
-            )
             if self.settings.data_source.use_plant_level_hydro_capacity:
-                attr = hydro_capacity.get_capacity_existing_plant_level_data(self)
+                hydro_capacity = HydroExistingCapacityPlantLevel(
+                    source_path=self.source_path,
+                )
+                attr = hydro_capacity.get_capacity_existing(self)
             else:
-                attr = hydro_capacity.get_capacity_existing_pecd_data(self)
+                hydro_capacities = HydropowerExistingCapacities(
+                    settings=self.settings,
+                    source_path=self.source_path,
+                )
+                attr = hydro_capacities.get_capacity_existing(self)
             return attr
         else:
             attr = self.capacity_existing
@@ -232,12 +238,11 @@ class RunOfRiverHydro(ConversionTechnology):
         Returns:
             Attribute: An Attribute object containing the maximum load data.
         """
-        ror_max_load = RunOfRiverHydroMaxLoad(
+        hydropower_data = HydropowerExistingCapacities(
             settings=self.settings,
             source_path=self.source_path,
-            set_nodes=self.model.config.system.set_nodes,
         )
-        return ror_max_load.get_max_load(self)
+        return hydropower_data.get_max_load_ror_hydro(self)
 
     def _set_max_diffusion_rate(self) -> Attribute:
         """

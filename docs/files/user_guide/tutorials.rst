@@ -134,7 +134,7 @@ all fields with their type and default value:
    * - ``time``
      - Time horizon (``reference_year``, ``last_year``,
        ``interval_between_years``) and the year of the hourly time series
-       (``year_time_series``).
+       (``time_series_year``).
    * - ``region``
      - The modeled countries (``set_nodes``).
    * - ``structure``
@@ -153,8 +153,9 @@ all fields with their type and default value:
    * - ``data_source``
      - Choice between alternative data sources, for example the power line
        candidates or plant-level hydro capacities.
-   * - ``max_load``
-     - Seasonal and nodal availability of nuclear plants.
+   * - ``operation``
+     - Seasonal and nodal availability of nuclear plants, and the recoverable waste
+       heat of the industrial processes.
    * - ``scenario``
      - Scenarios that are added to the dataset (see Tutorial 6).
    * - ``cache``

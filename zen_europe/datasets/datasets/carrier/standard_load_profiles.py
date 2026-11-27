@@ -12,6 +12,7 @@ from zen_creator.datasets.datasets.dataset import Dataset
 from zen_creator.datasets.datasets.metadata import MetaData
 
 from zen_europe.utils.constants import Constants
+from zen_europe.utils.utils import NODE_TO_ISO2
 
 _REGION_TYPES = {"urban": "HT1", "suburban": "HT3", "rural": "HT6"}
 _DAY_TYPES = {"w": "Werktag", "we": "Wochenende"}
@@ -93,8 +94,8 @@ class StandardLoadProfiles(Dataset[dict[str, pd.DataFrame]]):
             data_d = self.data[day_type]
             data[day_type] = data_d.dot(share_regions)
         # get starting day of the year
-        year_time_series = element.settings.time.year_time_series
-        start_day = datetime.date(year_time_series, 1, 1).weekday()
+        time_series_year = element.settings.time.time_series_year
+        start_day = datetime.date(time_series_year, 1, 1).weekday()
         seq_days = ["w"] * 5 + ["we"] * 2
         seq_days = seq_days[start_day:] + seq_days[:start_day]
         data_ts = pd.concat([data[day] for day in seq_days], axis=0)
@@ -117,7 +118,7 @@ class StandardLoadProfiles(Dataset[dict[str, pd.DataFrame]]):
         Returns:
             A pandas DataFrame containing the shifted standard load profiles.
         """
-        new_cols = slp.rename(columns={"EL": "GR", "UK": "GB"})
+        new_cols = slp.rename(columns=NODE_TO_ISO2)
         tz = {
             old_cc: pytz.timezone(pytz.country_timezones[new_cc][0])
             for old_cc, new_cc in zip(slp.columns, new_cols.columns, strict=True)

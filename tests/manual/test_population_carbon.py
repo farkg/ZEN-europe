@@ -28,8 +28,15 @@ REPO_ROOT = Path(__file__).resolve().parents[2]
 
 
 def citation(name="fixture"):
-    return MetaData(name=name, title="Synthetic test fixture", author=["Test"],
-                    publication="Test fixture", publication_year=2020)
+    return MetaData(
+        name=name,
+        title="Synthetic test fixture",
+        author=["Test"],
+        publication="Test fixture",
+        publication_year=2020,
+        url="https://example.org/synthetic-test-fixture",
+        note="Artificial data used only for automated tests.",
+    )
 
 
 def polygons(ids, shapes, countries=None, versions=None):
@@ -227,8 +234,17 @@ class CarbonTests(unittest.TestCase):
         # Bypass construction/downloads and the singleton cache only in this fixture.
         self.collection = object.__new__(CarbonConstraints)
         self.collection.source_path = REPO_ROOT
-        self.collection.settings = NS(time=NS(reference_year=2022, last_year=2050,
-                                               years=list(range(2022, 2051))))
+        self.collection.settings = NS(
+            time=NS(
+                reference_year=2022,
+                last_year=2050,
+                years=list(range(2022, 2051)),
+            ),
+            emissions=NS(
+                correct_budget_with_global_emissions=True,
+                extrapolate_missing_years=False,
+            ),
+        )
         self.calls = []
         calls = self.calls
         class Inventory:
@@ -249,11 +265,17 @@ class CarbonTests(unittest.TestCase):
                 return pd.DataFrame(100., index=nodes, columns=years)
             def get_population_world(self, years):
                 return pd.Series(1000., index=years)
+        class ONS:
+            metadata = citation("ons_industry_emissions")
+            def get_emissions_sectors(self, sectors):
+                # These fixtures model "power", so ONS contributes no sectors.
+                return pd.DataFrame(columns=[1990, 2021, 2022], dtype=float)
         self.collection._data = {
             "worldbank_population": WorldBank(), "eea_ghg_inventory": Inventory("CH", 1),
             "desnz_ghg_inventory": Inventory("UK", 2),
             "ipcc_ar6": NS(metadata=citation("ipcc")),
             "global_carbon_budget": NS(metadata=citation("global")),
+            "ons_industry_emissions": ONS(),
         }
         self.collection.get_remaining_global_carbon_budget = lambda: 100.
         self.reader = PopulationReference()
@@ -343,6 +365,54 @@ class CarbonTests(unittest.TestCase):
         result = self.collection.calculate_sector_emissions(
             self.energy(rep), pd.Series({"CH": .25, "UK": .5}))
         self.assertAlmostEqual(result.loc[2022], 7.5)
+        
+    def test_ons_supplement_is_included_and_scaled(self):
+        ons = self.collection._data["ons_industry_emissions"]
+        ons.get_emissions_sectors = lambda sectors: pd.DataFrame(
+            [[2., 2., 2.]],
+            columns=[1990, 2021, 2022],
+        )
+
+        rep = representation(
+            ["UK"],
+            countries=["UK"],
+            versions=["NUTS_2021"],
+            coverage={"UK": True},
+        )
+        energy = self.energy(rep)
+
+        national = self.collection.calculate_sector_emissions(energy)
+        represented = self.collection.calculate_sector_emissions(
+            energy, pd.Series({"UK": .25})
+        )
+
+        # UK inventory contributes 12; ONS contributes another 2.
+        self.assertAlmostEqual(national.loc[2022], 14.)
+        self.assertAlmostEqual(represented.loc[2022], 3.5)
+
+    def test_regional_historic_correction_scales_partial_country(self):
+        self.collection.settings.emissions.correct_budget_with_global_emissions = False
+        self.collection.get_remaining_global_carbon_budget = lambda: 1000.
+
+        inventory = self.collection._data["eea_ghg_inventory"]
+        inventory.get_emissions_total = lambda nodes: pd.Series({
+            1990: 20.,
+            2020: 20.,
+            2021: 16.,
+            2022: 12.,
+        })
+
+        rep = representation(
+            ["CH001"],
+            [box(0, 0, 10, 10)],
+            coverage={"CH": False},
+        )
+        attr = self.collection.calculate_carbon_budget(self.energy(rep))
+
+        # Population share: 0.025, giving a budget allocation of 25.
+        # Retained historic emissions: 0.25 * (20 + 16) = 9.
+        # National sector share: 6 / 12 = 0.5.
+        self.assertAlmostEqual(attr.default_value, (25. - 9.) * .5)    
 
 
 class RealCSVTests(unittest.TestCase):

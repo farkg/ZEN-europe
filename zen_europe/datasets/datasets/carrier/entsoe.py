@@ -24,6 +24,8 @@ from zen_creator.datasets.datasets.dataset import Dataset
 from zen_creator.datasets.datasets.metadata import MetaData
 from zen_creator.utils.settings import Settings
 
+from zen_europe.utils.utils import NODE_TO_ISO2
+
 logger = logging.getLogger(__name__)
 
 # This dataset queries the ENTSO-E Transparency Platform via the entsoe-py
@@ -86,11 +88,10 @@ _NODES: list[str] = [
     "UK",
     "XK",
 ]
-_NODE_TO_ENTSOE_CODE: dict[str, str] = {"EL": "GR", "UK": "GB"}
 
 
 def _entsoe_code(node: str) -> str:
-    return _NODE_TO_ENTSOE_CODE.get(node, node)
+    return NODE_TO_ISO2.get(node, node)
 
 
 # Bidding-zone -> country-node folding for the NEIGHBOURS adjacency table
@@ -207,8 +208,11 @@ class ENTSOE(Dataset[pd.DataFrame]):
     under ``source_path / "02-carrier" / "entsoe"``.
 
     Requires an API security token in the ``ENTSOE_API_KEY`` environment
-    variable (generate one at https://transparency.entsoe.eu/ under "My
-    Account" -> "Web API Access").
+    variable. To obtain one, register on https://transparency.entsoe.eu/ and
+    send an email to transparency@entsoe.eu with "Restful API access" in the
+    subject line and the registered e-mail address in the body. Then log in,
+    go to "My Account Settings" and generate an API token. See
+    https://transparencyplatform.zendesk.com/hc/en-us/articles/12845911031188-How-to-get-security-token
     """
 
     name = "entsoe"
@@ -255,15 +259,17 @@ class ENTSOE(Dataset[pd.DataFrame]):
             if not api_key:
                 raise RuntimeError(
                     f"ENTSO-E API key not found. Set the {_API_KEY_ENV_VAR} "
-                    "environment variable to a security token generated at "
-                    "https://transparency.entsoe.eu/ (My Account -> Web API "
-                    "Access).\nThen, add the token to your environment variables and "
+                    "environment variable to an API token.\nTo obtain one, register "
+                    "on https://transparency.entsoe.eu/ and send an email to "
+                    "transparency@entsoe.eu with 'Restful API access' in the subject "
+                    "line and the registered e-mail address in the body. Then log in, "
+                    "go to 'My Account Settings' and generate an API token. See "
+                    "https://transparencyplatform.zendesk.com/hc/en-us/articles/"
+                    "12845911031188-How-to-get-security-token\n"
+                    "Then, add the token to your environment variables and "
                     "restart the Python process.\nYou will not need the token if you "
                     "have already have a cached dataset."
                 )
-            # the default session keeps only 10 connections per host, so with
-            # more worker threads the surplus connections would be discarded
-            # (and re-opened) after every request
             session = requests.Session()
             adapter = requests.adapters.HTTPAdapter(
                 pool_connections=1, pool_maxsize=_MAX_WORKERS
@@ -418,7 +424,7 @@ class ENTSOE(Dataset[pd.DataFrame]):
     # -------- per-country query loops ------------------
 
     def _query_demand(self) -> pd.DataFrame:
-        year = self.settings.time.year_time_series
+        year = self.settings.time.time_series_year
         year_entsoe = self.last_entsoe_year
         if year > year_entsoe:
             logging.info(

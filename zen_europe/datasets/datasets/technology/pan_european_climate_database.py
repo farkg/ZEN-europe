@@ -11,6 +11,7 @@ import cdsapi
 import pandas as pd
 
 if TYPE_CHECKING:
+    from zen_creator import Element, Technology
     from zen_creator.utils.settings import Settings
 
 from zen_creator import Attribute
@@ -18,6 +19,7 @@ from zen_creator.datasets.datasets.dataset import Dataset
 from zen_creator.datasets.datasets.metadata import MetaData, SourceInformation
 
 from zen_europe.utils.constants import Constants
+from zen_europe.utils.utils import ISO2_TO_NODE
 
 
 class PanEuropeanClimateDatabase(Dataset[dict[str, pd.DataFrame]]):
@@ -25,15 +27,17 @@ class PanEuropeanClimateDatabase(Dataset[dict[str, pd.DataFrame]]):
     Pan-European Climate Database (PECD 4.2) dataset class.
 
     Downloads hourly capacity factors for utility-scale solar PV, onshore wind, and
-    offshore wind, plus hydropower reservoir inflow energy, aggregated to NUTS0
+    offshore wind, plus hydropower generation and inflow energy, aggregated to NUTS0
     (country) resolution, from the Copernicus Climate Data Store's `sis-energy-pecd`
-    dataset, for the historical ERA5-reanalysis `settings.time.year_time_series`.
+    dataset, for the historical ERA5-reanalysis `settings.time.time_series_year`.
     Wind technologies use PECD's "Existing technologies" turbine class (technology
     codes 20 offshore / 30 onshore) at the "Resource Grade B" installation-site
     assumption (current-plant-equivalent siting, as opposed to Grade A's idealized
-    top-10%-of-locations siting); solar PV uses the utility-scale fixed-tilt panel
-    technology (62); hydropower reservoir inflow has no technology/energy_scenario
-    dimension at all in PECD.
+    top-10%-of-locations siting). Offshore nodes without existing wind farms use the
+    future-turbine profile (code 21), scaled down to existing-technology full load
+    hours (see `_get_max_load_wind_offshore`). Solar PV uses the utility-scale
+    fixed-tilt panel technology (62); hydropower indicators have no
+    technology/energy_scenario dimension in PECD.
 
     Solar PV is downloaded directly at NUTS0 resolution. Wind and hydropower are
     *not* available at NUTS0 -- PECD only reports them at its own regional zones
@@ -92,9 +96,17 @@ class PanEuropeanClimateDatabase(Dataset[dict[str, pd.DataFrame]]):
             "energy_scenario": "resource_grade_b",
             "spatial_resolution": "peon",
         },
-        "wind_offshore": {
+        "wind_offshore_existing": {
             "variable": "wind_power_offshore_capacity_factor",
-            "technology": "21",  # offshore wind, existing technologies
+            "technology": "20",  # offshore wind, existing technologies
+            "energy_scenario": "resource_grade_b",
+            "spatial_resolution": "peof",
+        },
+        # only used to fill the nodes without existing offshore wind farms, see
+        # `_get_max_load_wind_offshore`
+        "wind_offshore_future": {
+            "variable": "wind_power_offshore_capacity_factor",
+            "technology": "21",  # offshore wind, SP316 HH155
             "energy_scenario": "resource_grade_b",
             "spatial_resolution": "peof",
         },
@@ -106,7 +118,18 @@ class PanEuropeanClimateDatabase(Dataset[dict[str, pd.DataFrame]]):
         },
         "run-of-river_hydro": {
             "variable": "hydropower_run_of_river_generation",
-            # "variable": "hydropower_run_of_river_with_pondage_generation",
+            "technology": None,
+            "energy_scenario": None,
+            "spatial_resolution": "szon",
+        },
+        "run-of-river_with_pondage_hydro": {
+            "variable": "hydropower_run_of_river_with_pondage_generation",
+            "technology": None,
+            "energy_scenario": None,
+            "spatial_resolution": "szon",
+        },
+        "pumped_hydro": {
+            "variable": "hydropower_open_loop_pumped_storage_inflow",
             "technology": None,
             "energy_scenario": None,
             "spatial_resolution": "szon",
@@ -114,25 +137,26 @@ class PanEuropeanClimateDatabase(Dataset[dict[str, pd.DataFrame]]):
     }
 
     # wind technology -> (cache filename, source URL) for ECMWF/ENTSO-E's own
-    # pre-calculated PECD-region -> NUTS0 installed-capacity weight tables (the
-    # "Existing_run.csv" variant, matching technology codes 20/30 = "Existing
-    # technologies"; there's also a "Future_tech_runs.csv" variant in the same repo
-    # for future-fleet technology codes, not used here).
+    # pre-calculated PECD-region -> NUTS0 installed-capacity weight tables. The
+    # "Existing_run.csv" variants match technology codes 20/30 = "Existing
+    # technologies" and only weight regions with installed capacity in 2020; the
+    # "Future_tech_runs.csv" variant matches the future offshore technology code 21.
+    _WEIGHTS_URL = (
+        "https://raw.githubusercontent.com/ecmwf-training/dss-notebooks/main/"
+        "datasets/sis-energy-pecd/aggregation-pecd-regions-into-nut0/weights/PECD4.2/"
+    )
     _WIND_WEIGHT_SOURCES: dict[str, tuple[str, str]] = {
         "wind_onshore": (
             "onshore_wind_weights.csv",
-            "https://raw.githubusercontent.com/ecmwf-training/dss-notebooks/main/"
-            "datasets/sis-energy-pecd/aggregation-pecd-regions-into-nut0/weights/"
-            "PECD4.2/Onshore_Existing_run.csv",
+            _WEIGHTS_URL + "Onshore_Existing_run.csv",
         ),
-        "wind_offshore": (
-            "offshore_wind_weights.csv",
-            "https://raw.githubusercontent.com/ecmwf-training/dss-notebooks/main/"
-            "datasets/sis-energy-pecd/aggregation-pecd-regions-into-nut0/weights/"
-            # "PECD4.2/Offshore_Existing_run.csv",
-            # the "Existing" run has no data for countries without capacity in 2020
-            # (e.g., IT)
-            "PECD4.2/Offshore_Future_tech_runs.csv",
+        "wind_offshore_existing": (
+            "offshore_existing_wind_weights.csv",
+            _WEIGHTS_URL + "Offshore_Existing_run.csv",
+        ),
+        "wind_offshore_future": (
+            "offshore_future_wind_weights.csv",
+            _WEIGHTS_URL + "Offshore_Future_tech_runs.csv",
         ),
     }
 
@@ -160,7 +184,7 @@ class PanEuropeanClimateDatabase(Dataset[dict[str, pd.DataFrame]]):
         return Path(self.source_path) / "03-technology" / "climate_data"
 
     def _set_data(self) -> dict[str, pd.DataFrame]:
-        year = self.settings.time.year_time_series
+        year = self.settings.time.time_series_year
         return {
             technology: self._get_technology_data(technology, request, year)
             for technology, request in self.TECHNOLOGY_REQUESTS.items()
@@ -249,12 +273,17 @@ class PanEuropeanClimateDatabase(Dataset[dict[str, pd.DataFrame]]):
         """Aggregate `data`'s PECD-region columns into NUTS0-country columns.
 
         `photovoltaics` is already downloaded at nuts_0 resolution and passes
-        through unchanged; the other three technologies are downloaded at PECD's
+        through unchanged; wind and hydro indicators are downloaded at PECD's
         own regional resolution (see `TECHNOLOGY_REQUESTS`) and need aggregating.
         """
         if technology == "photovoltaics":
             return data
-        if technology == "reservoir_hydro" or technology == "run-of-river_hydro":
+        if technology in {
+            "reservoir_hydro",
+            "run-of-river_hydro",
+            "run-of-river_with_pondage_hydro",
+            "pumped_hydro",
+        }:
             return self._aggregate_hydro_to_nuts0(data)
         return self._aggregate_wind_to_nuts0(technology, data)
 
@@ -266,7 +295,7 @@ class PanEuropeanClimateDatabase(Dataset[dict[str, pd.DataFrame]]):
         ECMWF/ENTSO-E's own aggregation notebook (see class docstring)."""
         weights = self._get_wind_weights(technology)
         weights = weights[weights["Weight_in_aggregation"] > 0]
-        if technology == "wind_offshore":
+        if technology.startswith("wind_offshore"):
             weights = weights.assign(NUTS0=weights["NUTS0"].str.removesuffix("_OFF"))
 
         region_to_country = weights.set_index("PECD_CODE")["NUTS0"]
@@ -296,20 +325,13 @@ class PanEuropeanClimateDatabase(Dataset[dict[str, pd.DataFrame]]):
             self._download_file(url, weight_path)
         return pd.read_csv(weight_path)
 
-    # SZON bidding-zone codes follow ENTSO-E's own ISO-alpha2 country prefix (e.g.
-    # "GR00" for Greece), which doesn't always match the NUTS0/model node code used
-    # everywhere else in this package (e.g. `convert_country_names` maps Greece to
-    # "EL", the Eurostat NUTS0 convention)
-    _HYDRO_COUNTRY_CODE_FIXUPS: dict[str, str] = {"GR": "EL"}
-
     @classmethod
     def _aggregate_hydro_to_nuts0(cls, data: pd.DataFrame) -> pd.DataFrame:
         """Sum SZON bidding-zone columns sharing the same leading 2-letter country
         prefix into NUTS0-country columns (see class docstring for why summing,
-        not weighting, is correct here)."""
-        country = data.columns.str[:2].map(
-            lambda code: cls._HYDRO_COUNTRY_CODE_FIXUPS.get(code, code)
-        )
+        not weighting, is correct here). The SZON prefixes are ISO 3166-1 alpha-2
+        codes (e.g. "GR00" for Greece), mapped to the node codes."""
+        country = data.columns.str[:2].map(lambda code: ISO2_TO_NODE.get(code, code))
         return data.T.groupby(country).sum().T
 
     @staticmethod
@@ -319,7 +341,30 @@ class PanEuropeanClimateDatabase(Dataset[dict[str, pd.DataFrame]]):
             dest.write_bytes(response.read())
 
     # -------- methods ------------------------
-    def get_max_load(self, element) -> Attribute:
+
+    def get_max_load(self, element: Technology) -> Attribute:
+        """
+        Get the maximum load (capacity factor) for a technology.
+
+        Maximum load for solar and wind is taken from PECD capacity-factor data.
+        Run-of-river maximum load is handled by HydropowerExistingCapacities,
+        which can reconcile generation with the separate capacity dataset.
+
+        Args:
+            element: The element for which to get the maximum load.
+
+        Returns:
+            pd.Series: A pandas Series containing the maximum load data.
+        """
+
+        if element.name in ["photovoltaics", "wind_onshore", "wind_offshore"]:
+            return self._get_max_load_solar_and_wind(element)
+        raise ValueError(
+            "Max load data is not available directly from the PECD dataset for "
+            f"element {element.name}"
+        )
+
+    def _get_max_load_solar_and_wind(self, element: Technology) -> Attribute:
         """
         Get the maximum load for a technology.
 
@@ -329,21 +374,17 @@ class PanEuropeanClimateDatabase(Dataset[dict[str, pd.DataFrame]]):
         Returns:
             pd.Series: A pandas Series containing the maximum load data.
         """
-        assert element.name in self.data, (
-            f"Maximum load data for {element.name} is not available in the "
-            "PanEuropeanClimateDatabase dataset."
-        )
-        data = self.data[element.name]
-        capacity_nodes = element.capacity_limit.df.index
-        capacity_nodes = capacity_nodes.intersection(
-            element.model.config.system.set_nodes
-        )
-        common_nodes = data.columns.intersection(capacity_nodes)
-        missing_nodes = capacity_nodes.difference(common_nodes)
+        if element.name == "wind_offshore":
+            data = self._get_max_load_wind_offshore()
+        else:
+            data = self.data[element.name]
+        model_nodes = pd.Index(element.model.config.system.set_nodes)
+        common_nodes = data.columns.intersection(model_nodes)
+        missing_nodes = model_nodes.difference(common_nodes)
         if len(missing_nodes) > 0:
             logging.warning(
                 f"No max load of {element.name} in PanEuropeanClimateDatabase data "
-                "available for nodes that have capacity limits: "
+                "available for model nodes: "
                 f"{missing_nodes}"
             )
         if data.min().min() < 0 and data.max().max() > 1:
@@ -358,34 +399,57 @@ class PanEuropeanClimateDatabase(Dataset[dict[str, pd.DataFrame]]):
         data = data[common_nodes]
         data = data.reset_index(drop=True)
         data.index.name = "time"
-        source = SourceInformation(
-            description=(
-                f"The max load data for {element.name} is derived from the"
-                "Pan-European Climate Database (PECD 4.2) dataset."
-            ),
-            metadata=self.metadata,
+        description = (
+            f"The max load data for {element.name} is derived from the "
+            "Pan-European Climate Database (PECD 4.2) dataset."
         )
+        if element.name == "wind_offshore":
+            description += (
+                " Nodes without existing offshore wind farms have no 'Existing "
+                "technologies' profile; they use the future-turbine (SP316 HH155) "
+                "profile, scaled by the median ratio of existing to future full load "
+                "hours across the nodes with both profiles."
+            )
+        source = SourceInformation(description=description, metadata=self.metadata)
         return element.max_load.set_data(
-            source=source,
-            df=data,
-            default_value=0,
-            unit="1",
+            source=source, df=data, unit="1", default_value=0
         )
 
-    def get_outflow_run_of_river_hydro(self, element) -> pd.DataFrame:
+    def _get_max_load_wind_offshore(self) -> pd.DataFrame:
+        """Existing-technology offshore profiles, gap-filled with scaled future ones.
+
+        PECD's "Existing technologies" offshore profiles are zero in regions without
+        installed capacity in 2020 (e.g., the Baltic states, Poland, Italy, Greece).
+        For these nodes, the future-turbine profile is scaled by the median ratio
+        of existing to future full load hours of the nodes with both profiles.
         """
-        Get the outflow for run-of-river hydro.
+        existing = self.data["wind_offshore_existing"]
+        future = self.data["wind_offshore_future"]
+        common = existing.columns.intersection(future.columns)
+        ratio = (existing[common].sum() / future[common].sum()).median()
+        missing = future.columns.difference(existing.columns)
+        logging.info(
+            f"Offshore wind profiles for {list(missing)} are future-turbine profiles "
+            f"scaled by the median existing/future full load hour ratio {ratio:.3f}."
+        )
+        return pd.concat([existing, future[missing] * ratio], axis=1)
+
+    def get_generation_run_of_river_hydro(self, element: Element) -> pd.DataFrame:
+        """
+        Get combined run-of-river and pondage generation in GW.
 
         Args:
-            element: The element for which to get the outflow.
+            element: An element providing the model nodes to retain.
+
         Returns:
-            pd.DataFrame: A pandas DataFrame containing the outflow data.
+            pd.DataFrame: Hourly run-of-river generation by model node.
         """
-        assert element.name == "run-of-river_hydro", (
-            f"Outflow data for {element.name} is not available in the "
-            "PanEuropeanClimateDatabase dataset."
+        # PECD's installed-capacity category is "Run-of-River and pondage".
+        # Combine both generation indicators so the numerator uses exactly the
+        # same technology boundary as the capacity denominator.
+        data = self.data["run-of-river_hydro"].add(
+            self.data["run-of-river_with_pondage_hydro"], fill_value=0
         )
-        data = self.data["run-of-river_hydro"]
         common_nodes = data.columns.intersection(element.model.config.system.set_nodes)
         missing_nodes = set(element.model.config.system.set_nodes).difference(
             common_nodes
@@ -396,54 +460,15 @@ class PanEuropeanClimateDatabase(Dataset[dict[str, pd.DataFrame]]):
                 f"{missing_nodes}"
             )
         data = data[common_nodes]
-        return self._convert_weekly_energy_to_hourly_flow(data)
-
-    def get_flow_storage_inflow(self, element) -> Attribute:
-        """
-        Get the storage inflow for reservoir hydro.
-
-        Args:
-            element: The element for which to get the storage inflow.
-
-        Returns:
-            Attribute: The storage inflow attribute of the element.
-        """
-        assert element.name == "reservoir_hydro", (
-            f"Storage inflow data for {element.name} is not available in the "
-            "PanEuropeanClimateDatabase dataset."
-        )
-        data = self.data[element.name]
-        capacity_existing = element.capacity_existing.df
-        set_nodes_capacity = capacity_existing.index.get_level_values("node").unique()
-        common_nodes = data.columns.intersection(set_nodes_capacity)
-        missing_nodes = set(set_nodes_capacity).difference(common_nodes)
-        if len(missing_nodes) > 0:
-            logging.warning(
-                "No reservoir inflow reported in the PanEuropeanClimateDatabase data "
-                f"for {sorted(missing_nodes)}, for which capacity data is available."
-            )
-        data = self._convert_weekly_energy_to_hourly_flow(data[common_nodes])
-        source = SourceInformation(
-            description=(
-                "The storage inflow is the hydropower reservoir inflow of the "
-                "Pan-European Climate Database (PECD 4.2) dataset, converted from "
-                "a weekly energy to an hourly flow."
-            ),
-            metadata=self.metadata,
-        )
-        return element.flow_storage_inflow.set_data(
-            source=source,
-            df=data,
-            default_value=0,
-            unit="GW",
-        )
+        return self.convert_weekly_energy_to_hourly_flow(data)
 
     @staticmethod
-    def _convert_weekly_energy_to_hourly_flow(data: pd.DataFrame) -> pd.DataFrame:
-        """
-        Convert a weekly energy time series in MWh to an hourly flow in GW.
+    def convert_weekly_energy_to_hourly_flow(data: pd.DataFrame) -> pd.DataFrame:
+        """Convert weekly energy in MWh to hourly flow in GW.
 
-        The weekly energy is spread evenly across the hours of the week.
+        Weekly energy is spread evenly across each week. PECD supplies 52 values,
+        while the model uses 8,760 hours, so the final weekly rate is extended to
+        cover the remaining 24 hours.
         """
         hours_per_week = int(Constants.HOURS_PER_WEEK)
         data = data.reset_index(drop=True)

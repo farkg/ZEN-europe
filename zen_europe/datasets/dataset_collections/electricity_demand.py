@@ -17,9 +17,7 @@ from zen_creator.utils.attribute import SourceInformation
 from zen_creator.utils.settings import Settings
 
 from zen_europe.datasets.dataset_collections.heat_demand import HeatDemand
-from zen_europe.datasets.datasets.carrier.bfe import BFE
 from zen_europe.datasets.datasets.carrier.entsoe import ENTSOE
-from zen_europe.datasets.datasets.carrier.eurostat import Eurostat
 
 
 class ElectricityDemand(DatasetCollection):
@@ -43,9 +41,7 @@ class ElectricityDemand(DatasetCollection):
         return {
             "entsoe": ENTSOE(self.settings, self.set_nodes, self.source_path),
             "heat_demand": HeatDemand(self.settings, self.source_path),
-            "eurostat": Eurostat(self.settings, self.source_path),
             "when2heat": When2Heat(self.settings, self.source_path),
-            "bfe": BFE(self.source_path),
         }
 
     @staticmethod
@@ -95,12 +91,12 @@ class ElectricityDemand(DatasetCollection):
         assert len(missing_nodes) == 0, (
             f"Missing nodes in heating share data: " f"{missing_nodes}"
         )
-        year_time_series = self.settings.time.year_time_series
+        time_series_year = self.settings.time.time_series_year
         self._validate_heating_share_year(
-            year_time_series, heating_share_hp, heating_share_eb
+            time_series_year, heating_share_hp, heating_share_eb
         )
-        heating_share_hp = heating_share_hp.loc[common_nodes, year_time_series]
-        heating_share_eb = heating_share_eb.loc[common_nodes, year_time_series]
+        heating_share_hp = heating_share_hp.loc[common_nodes, time_series_year]
+        heating_share_eb = heating_share_eb.loc[common_nodes, time_series_year]
         heat_demand_hp = heat_demand * heating_share_hp
         heat_demand_eb = heat_demand * heating_share_eb
         electricity_demand_eb = (

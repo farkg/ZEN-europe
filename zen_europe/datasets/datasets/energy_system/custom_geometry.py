@@ -15,7 +15,13 @@ class CustomGeometry(Dataset[gpd.GeoDataFrame]):
             author=["User"],
             publication="Custom geometry dataset",
             publication_year=2026,
-            note="User-supplied polygons; replace the placeholder citation before reporting results.",
+            url="https://github.com/ZEN-universe/ZEN-europe",
+            note=(
+                "Template for user-supplied polygons. The URL documents the "
+                "input format, not the provenance of a geometry dataset. "
+                "Before using custom geometries, replace this metadata with "
+                "the actual geometry sources and their URL or DOI."
+            ),
         )
 
     def _set_path(self) -> Path:

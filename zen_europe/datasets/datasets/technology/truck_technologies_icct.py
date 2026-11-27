@@ -31,7 +31,8 @@ class TruckTechnologiesICCT(Dataset[dict[str, pd.DataFrame]]):
     PAYLOAD = 13842 / 1000  # t, Tab A18
     ANNUAL_MILEAGE = 116000  # km, Tab 6
     LIFETIME_MILEAGE = 1400000  # km, Tab 6
-    HOURLY_TONNE_MILEAGE = ANNUAL_MILEAGE / 8760 * PAYLOAD  # tkm/h, Tab 6
+    # tkm/h, Tab 6
+    HOURLY_TONNE_MILEAGE = ANNUAL_MILEAGE / Constants.HOURS_PER_YEAR * PAYLOAD
     MONEY_YEAR = 2022
 
     def __init__(self, source_path: Path | str | None = None):
@@ -177,7 +178,7 @@ class TruckTechnologiesICCT(Dataset[dict[str, pd.DataFrame]]):
             )
         data = opex_specific_variable[element.name]
         inflation = self.get_inflation_rate(
-            base_year=self.MONEY_YEAR, target_year=element.settings.cost.price_year
+            base_year=self.MONEY_YEAR, target_year=element.settings.time.price_year
         )
         data = data * inflation
         attr = element.opex_specific_variable
@@ -227,7 +228,7 @@ class TruckTechnologiesICCT(Dataset[dict[str, pd.DataFrame]]):
         data = interpolate_missing_years(data)
         data = data / self.HOURLY_TONNE_MILEAGE
         inflation = self.get_inflation_rate(
-            base_year=self.MONEY_YEAR, target_year=element.settings.cost.price_year
+            base_year=self.MONEY_YEAR, target_year=element.settings.time.price_year
         )
         data = data * inflation
         data.index.name = "year"

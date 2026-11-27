@@ -41,7 +41,7 @@ class BFE(Dataset[dict[str, pd.DataFrame]]):
             author=["Bundesamt für Energie (BFE)"],
             publication="BFE",
             publication_year=2025,
-            url="https://www.bfe.admin.ch/bfe/de/home/versorgung/statistik-und-geodaten/energiestatistiken/energieverbrauch-nach-verwendungszweck.html",
+            url="https://pubdb.bfe.admin.ch/de/publication/download/12358",
         )
 
     def _set_path(self) -> Path | None:
@@ -95,12 +95,12 @@ class BFE(Dataset[dict[str, pd.DataFrame]]):
         Args:
             element (Element): The element for which to get the demand.
         """
-        year_time_series = element.model.settings.time.year_time_series
+        time_series_year = element.model.settings.time.time_series_year
         data_res = self.data["residential"].loc[
-            ["Raumwärme", "Warmwasser"], year_time_series
+            ["Raumwärme", "Warmwasser"], time_series_year
         ]
         data_ser = self.data["service"].loc[
-            ["Raumwärme", "Warmwasser"], year_time_series
+            ["Raumwärme", "Warmwasser"], time_series_year
         ]
         data_res = data_res.rename(
             {"Raumwärme": "space_heating", "Warmwasser": "water_heating"}

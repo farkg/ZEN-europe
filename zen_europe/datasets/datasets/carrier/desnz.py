@@ -12,8 +12,6 @@ from zen_creator.datasets.datasets.metadata import MetaData
 
 from zen_europe.utils.constants import Constants
 
-_KTOE2GWH = 1 / Constants.TOE_PER_MWH  # ktoe (useful energy) -> GWh
-
 
 class DESNZ(Dataset[pd.DataFrame]):
     """
@@ -48,7 +46,7 @@ class DESNZ(Dataset[pd.DataFrame]):
             sheet_name="Table U2",
             skiprows=2,
         )
-        data = data.set_index(["Sector", "End use", "Year"]) * _KTOE2GWH
+        data = data.set_index(["Sector", "End use", "Year"]) * Constants.GWH_PER_KTOE
         return data.sort_index()
 
     # -------- methods ------------------------
@@ -59,10 +57,10 @@ class DESNZ(Dataset[pd.DataFrame]):
         Args:
             element (Element): The element for which to get the demand.
         """
-        year_time_series = element.model.settings.time.year_time_series
+        time_series_year = element.model.settings.time.time_series_year
         data_ser = cast(pd.Series, self.data.loc["Services", "Total"])
         data_ser = data_ser.loc[["Space heating ", "Water heating "]]
-        data_ser = data_ser.xs(year_time_series, level="Year")
+        data_ser = data_ser.xs(time_series_year, level="Year")
         data_ser = data_ser.rename(
             index={"Space heating ": "space_heating", "Water heating ": "water_heating"}
         )
