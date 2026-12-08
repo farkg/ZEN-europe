@@ -5,9 +5,12 @@ from typing import TYPE_CHECKING
 from zen_europe.datasets.dataset_collections.technology_cost_database import (
     TechnologyCostDatabase,
 )
+from zen_europe.datasets.dataset_collections.technology_diffusion import (
+    TechnologyDiffusion,
+)
 from zen_europe.datasets.datasets.financial.dea import DEA
-from zen_europe.datasets.datasets.technology.technology_diffusion_mannhardt import (
-    TechnologyDiffusionMannhardt,
+from zen_europe.datasets.datasets.technology.european_energy_methanol import (
+    EuropeanEnergyMethanol,
 )
 
 if TYPE_CHECKING:
@@ -146,9 +149,13 @@ class MethanolFromHydrogen(ConversionTechnology):
         )
         return tech_db.get_opex_specific_variable(self)
 
-    # TODO: capacity_existing has no ported data source for methanol from
-    # hydrogen (legacy pipeline also leaves it at 0); framework default
-    # applies.
+    def _set_capacity_existing(self) -> Attribute:
+        """
+        Sets the existing capacity of methanol from hydrogen: Kassø (DK).
+        """
+        if not self.settings.investment.use_existing_capacities:
+            return self.capacity_existing
+        return EuropeanEnergyMethanol(self.source_path).get_capacity_existing(self)
 
     def _set_max_diffusion_rate(self) -> Attribute:
         """
@@ -156,5 +163,7 @@ class MethanolFromHydrogen(ConversionTechnology):
         """
         if not self.settings.investment.use_diffusion_rates:
             return self.max_diffusion_rate
-        diffusion_rates = TechnologyDiffusionMannhardt(source_path=self.source_path)
-        return diffusion_rates.get_max_diffusion_rate(self)
+        diffusion_rates = TechnologyDiffusion(
+            settings=self.settings, source_path=self.source_path
+        )
+        return diffusion_rates.get_max_diffusion_rate(self, proxy_technology="thermal")

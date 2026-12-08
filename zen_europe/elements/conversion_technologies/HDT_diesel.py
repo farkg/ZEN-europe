@@ -5,11 +5,11 @@ from typing import TYPE_CHECKING
 from zen_europe.datasets.dataset_collections.existing_vehicle_capacity import (
     ExistingVehicleCapacity,
 )
+from zen_europe.datasets.dataset_collections.technology_diffusion import (
+    TechnologyDiffusion,
+)
 from zen_europe.datasets.dataset_collections.truck_mileage_demand import (
     TruckMileageDemand,
-)
-from zen_europe.datasets.datasets.technology.technology_diffusion_mannhardt import (
-    TechnologyDiffusionMannhardt,
 )
 from zen_europe.datasets.datasets.technology.truck_technologies_icct import (
     TruckTechnologiesICCT,
@@ -114,8 +114,12 @@ class HDT_diesel(ConversionTechnology):
                         "existing fleet of HDT diesel vehicles and the total truck "
                         "mileage demand. The existing fleet is sourced from the UNECE "
                         "dataset, and the total truck mileage demand is sourced from "
-                        "the TruckMileageDemand dataset. The capacity is corrected for "
-                        "the peak demand share."
+                        "the TruckMileageDemand dataset. The fleet includes the "
+                        "lorries over 3.5 t and the road tractors, and the tonne "
+                        "kilometres per truck are those of each country. The years "
+                        "of construction are the UNECE new registrations within the "
+                        "lifetime, matched to the fleet. The capacity is corrected "
+                        "for the peak demand share."
                     ),
                     metadata=vehicle_capacity.metadata,
                 ),
@@ -149,5 +153,9 @@ class HDT_diesel(ConversionTechnology):
         """
         if not self.settings.investment.use_diffusion_rates:
             return self.max_diffusion_rate
-        diffusion_rates = TechnologyDiffusionMannhardt(source_path=self.source_path)
-        return diffusion_rates.get_max_diffusion_rate(self)
+        diffusion_rates = TechnologyDiffusion(
+            settings=self.settings, source_path=self.source_path
+        )
+        return diffusion_rates.get_max_diffusion_rate(
+            self, proxy_technology="ICE_petrol"
+        )

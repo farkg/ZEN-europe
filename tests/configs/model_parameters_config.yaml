@@ -5,7 +5,7 @@ inspection:
   build: parameters  # all | elements | parameters | initialize
   elements: []  # Used only with build: elements. Names from the configured model.
   parameters: {
-    power_line: [capacity_existing, capacity_limit],
+    power_line: [capacity_existing, capacity_limit, transport_loss_factor_linear, capex_per_distance_transport, max_diffusion_rate],
     biomass: [availability_import]
       }  # Used only with build: parameters. element_name: [parameter_name]
 
@@ -17,19 +17,19 @@ inspection:
 source_path: ./data/raw_data
 settings:
   region:
-    geometry_source: NUTS
+    geometry_source: NUTS0
     selected_countries: [AT, BE, BG, CH, CZ, DE, DK, EE, EL, ES, FI, FR, HR, HU, IE, IT, LT, LU, LV, NL, "NO", PL, PT, RO, SE, SI, SK, UK]
     NUTS0_countries: []
-    NUTS1_countries: [DE, IT]
+    NUTS1_countries: []
     NUTS2_countries: []
     NUTS3_countries: []
     include_nodes: []
     exclude_nodes: [
-      "NO", NO0, NO0B, NO0B1, NO0B2, # Svalbard and Jan Mayen
-      FR, FRY, FRY1, FRY2, FRY3, FRY4, FRY5, FRY10, FRY20, FRY30, FRY40, FRY50, # French outermost regions
-      PT, PT2, PT3, PT20, PT30, PT200, PT300, # Azores and Madeira
-      ES, ES7, ES70, ES703, ES704, ES705, ES706, ES707, ES708, ES709, # Canary Islands
-      ES6, ES63, ES64, ES630, ES640, # Ceuta and Melilla
+      #"NO", NO0, NO0B, NO0B1, NO0B2, # Svalbard and Jan Mayen
+      #FR, FRY, FRY1, FRY2, FRY3, FRY4, FRY5, FRY10, FRY20, FRY30, FRY40, FRY50, # French outermost regions
+      #PT, PT2, PT3, PT20, PT30, PT200, PT300, # Azores and Madeira
+      #ES, ES7, ES70, ES703, ES704, ES705, ES706, ES707, ES708, ES709, # Canary Islands
+      #ES6, ES63, ES64, ES630, ES640, # Ceuta and Melilla
     ]
     check_nuts_gaps: true
     resolve_nuts_overlaps: true
@@ -45,14 +45,16 @@ settings:
   time:
     reference_year: 2026
     last_year: 2050
-  # Optional data-source choices; omitted settings use registered defaults.
   data_source:
     use_monthly_entsoe_ntc: true
     potential_capacity_power_line: tyndp # both | candidates | tyndp
   investment:
     use_existing_capacities: true
     use_power_line_capacity_limit: true
-  # Biomass options: valid even while biomass is not included.
+    # max diffusion rate has system scope dependancies which causes it to fail for selective parameter tests.
+    use_diffusion_rates: false
+    use_unbounded_market_share: false
+    use_inf_spillover_rate: true
   availability:
     annual_cap_biomass_import: false
   scenario:

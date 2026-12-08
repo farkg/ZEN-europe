@@ -1,6 +1,6 @@
 from __future__ import annotations
 
-from typing import TYPE_CHECKING
+from typing import TYPE_CHECKING, cast
 
 if TYPE_CHECKING:
     from pathlib import Path
@@ -20,10 +20,11 @@ _COST_TECHS: dict[str, str] = {
     "wind_onshore": "OnshoreWind",
     "wind_offshore_near_shore": "OffshoreWind[shallow]",
     "wind_offshore": "OffshoreWind[transitional]",
-    "photovoltaics": "PVUtility",
-    "rooftop_photovoltaics": "PVRooftop[residential]",
-    "rooftop_photovoltaics_com": "PVRooftop[commercial]",
-    "run-of-river_hydro": "Hydro[small]",
+    "photovoltaics_utility": "PVUtility",
+    "photovoltaics_rooftop": "PVRooftop[residential]",
+    "photovoltaics_rooftop_com": "PVRooftop[commercial]",
+    # run-of-river hydro is not mapped: DIW only splits hydro into small and large
+    # plants, and large plants already stand for reservoir hydro
     "reservoir_hydro": "Hydro[large]",
     "natural_gas_turbine": "GasPowerPlant(CCGT)",
     "natural_gas_turbine_CCS": "GasPowerPlant(CCGT)+CCTS",
@@ -36,6 +37,10 @@ _COST_TECHS: dict[str, str] = {
     "biomass_plant_CCS": "BiomassPowerPlant+CCTS",
     "oil_plant": "OilPowerPlant(CCGT)",
     "fuel_cell": "FuelCell",
+    "hard_coal_CHP": "HardcoalCHP",
+    "lignite_CHP": "LigniteCHP",
+    "natural_gas_CHP": "GasCHP(CCGT)",
+    "biomass_CHP": "BiomassCHP",
 }
 # efficiency sheet uses yet another label set, only covering thermal plants
 _EFFICIENCY_TECHS: dict[str, str] = {
@@ -50,9 +55,9 @@ _LIFETIME_TECHS: dict[str, str] = {
     "wind_onshore": "OnshoreWind",
     "wind_offshore_near_shore": "OffshoreWind",
     "wind_offshore": "OffshoreWind",
-    "photovoltaics": "PVUtility",
-    "rooftop_photovoltaics": "PVRooftop",
-    "rooftop_photovoltaics_com": "PVRooftop",
+    "photovoltaics_utility": "PVUtility",
+    "photovoltaics_rooftop": "PVRooftop",
+    "photovoltaics_rooftop_com": "PVRooftop",
     "run-of-river_hydro": "HydroPowerPlant",
     "reservoir_hydro": "HydroPowerPlant",
     "natural_gas_turbine": "GasPowerPlant(CCGT)",
@@ -118,11 +123,13 @@ class DIW(Dataset[pd.DataFrame]):
             "Column2"
         ]
 
-        rows = []
+        rows: list[
+            tuple[str, str, str, str, int, float, str, int | None, float, str]
+        ] = []
         for technology, diw_tech in _COST_TECHS.items():
             if diw_tech not in costs.index:
                 continue
-            for year, value_src in costs.loc[diw_tech].items():
+            for year, value_src in cast(pd.Series, costs.loc[diw_tech]).items():
                 if pd.isna(value_src):
                     continue
                 rows.append(
@@ -131,7 +138,7 @@ class DIW(Dataset[pd.DataFrame]):
                         "M",
                         "ref",
                         "capex",
-                        int(year),
+                        int(cast(int, year)),
                         float(value_src),
                         "Euro/kW",
                         _MONEY_YEAR_SRC,
@@ -142,7 +149,7 @@ class DIW(Dataset[pd.DataFrame]):
         for technology, diw_tech in _EFFICIENCY_TECHS.items():
             if diw_tech not in efficiency.index:
                 continue
-            for year, value_src in efficiency.loc[diw_tech].items():
+            for year, value_src in cast(pd.Series, efficiency.loc[diw_tech]).items():
                 if pd.isna(value_src):
                     continue
                 rows.append(
@@ -151,7 +158,7 @@ class DIW(Dataset[pd.DataFrame]):
                         "M",
                         "ref",
                         "efficiency",
-                        int(year),
+                        int(cast(int, year)),
                         float(value_src),
                         "-",
                         None,
@@ -162,7 +169,7 @@ class DIW(Dataset[pd.DataFrame]):
         for technology, diw_tech in _LIFETIME_TECHS.items():
             if diw_tech not in lifetime.index:
                 continue
-            value_src = lifetime.loc[diw_tech]
+            value_src = cast(float, lifetime.loc[diw_tech])
             if pd.isna(value_src):
                 continue
             # DIW gives one lifetime figure per technology, applied to the whole year

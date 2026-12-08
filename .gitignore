@@ -4,7 +4,6 @@ data/models.yaml
 models*.yaml
 tests/end_to_end/outputs
 docs/files/generated/
-CLAUDE.md
 *.ipynb
 *.feather
 test.py
@@ -16,6 +15,7 @@ test.py
 /data/raw_data/01-energy_system/worldbank_population/*.csv
 /data/raw_data/02-carrier/eurostat/*.feather
 /data/raw_data/02-carrier/eurostat/*.json
+/data/raw_data/02-carrier/fuel_prices/world_bank_pink_sheet_monthly.csv
 /data/raw_data/02-carrier/heat/jrc_idees/useful_thermal_energy_service.feather
 /data/raw_data/02-carrier/industry/jrc_idees/industry_*.feather
 /data/raw_data/02-carrier/transport/jrc_idees/passenger_car_vehicle_km.feather
@@ -24,6 +24,8 @@ test.py
 /data/raw_data/03-technology/capacity_existing/glohydrores_data_raw.feather
 /data/raw_data/03-technology/capacity_existing/PECD-hydro-capacities.csv
 /data/raw_data/03-technology/capacity_existing/processed_powerplantmatching_data_raw.feather
+/data/raw_data/03-technology/capacity_existing/windeurope/windeurope_*.pdf
+/data/raw_data/03-technology/capacity_existing/windeurope/windeurope_installations.csv
 /data/raw_data/03-technology/climate_data/*_raw.zip
 /data/raw_data/03-technology/climate_data/*_wind_weights.csv
 /data/raw_data/03-technology/potential_capacity_renewables/enspreso2_offshore_wind_eez_data.dbf

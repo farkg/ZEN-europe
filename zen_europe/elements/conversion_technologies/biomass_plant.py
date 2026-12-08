@@ -2,20 +2,20 @@ from __future__ import annotations
 
 from typing import TYPE_CHECKING
 
+from zen_europe.datasets.dataset_collections.combined_heat_and_power import (
+    CombinedHeatAndPower,
+)
 from zen_europe.datasets.dataset_collections.lifetime_expectation import (
     LifetimeExpectation,
 )
 from zen_europe.datasets.dataset_collections.technology_cost_database import (
     TechnologyCostDatabase,
 )
+from zen_europe.datasets.dataset_collections.technology_diffusion import (
+    TechnologyDiffusion,
+)
 from zen_europe.datasets.datasets.carrier.eurostat import Eurostat
 from zen_europe.datasets.datasets.financial.potencia import Potencia
-from zen_europe.datasets.datasets.technology.powerplantmatching import (
-    PowerPlantMatching,
-)
-from zen_europe.datasets.datasets.technology.technology_diffusion_mannhardt import (
-    TechnologyDiffusionMannhardt,
-)
 
 if TYPE_CHECKING:
     from zen_creator.model import Model
@@ -160,8 +160,8 @@ class BiomassPlant(ConversionTechnology):
             Attribute: An Attribute object containing the existing capacity data.
         """
         if self.settings.investment.use_existing_capacities:
-            powerplantmatching = PowerPlantMatching(source_path=self.source_path)
-            return powerplantmatching.get_capacity_existing(self)
+            chp = CombinedHeatAndPower(self.settings, self.source_path)
+            return chp.get_capacity_existing(self)
         else:
             attr = self.capacity_existing
             attr.set_data(
@@ -189,5 +189,7 @@ class BiomassPlant(ConversionTechnology):
         """
         if not self.settings.investment.use_diffusion_rates:
             return self.max_diffusion_rate
-        diffusion_rates = TechnologyDiffusionMannhardt(source_path=self.source_path)
-        return diffusion_rates.get_max_diffusion_rate(self)
+        diffusion_rates = TechnologyDiffusion(
+            settings=self.settings, source_path=self.source_path
+        )
+        return diffusion_rates.get_max_diffusion_rate(self, proxy_technology="thermal")

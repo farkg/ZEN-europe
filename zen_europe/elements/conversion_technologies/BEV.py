@@ -8,10 +8,10 @@ from zen_europe.datasets.dataset_collections.existing_vehicle_capacity import (
 from zen_europe.datasets.dataset_collections.passenger_mileage_demand import (
     PassengerMileageDemand,
 )
-from zen_europe.datasets.datasets.technology.passenger_cars_cox import PassengerCarsCox
-from zen_europe.datasets.datasets.technology.technology_diffusion_mannhardt import (
-    TechnologyDiffusionMannhardt,
+from zen_europe.datasets.dataset_collections.technology_diffusion import (
+    TechnologyDiffusion,
 )
+from zen_europe.datasets.datasets.technology.passenger_cars_cox import PassengerCarsCox
 
 if TYPE_CHECKING:
     from zen_creator.model import Model
@@ -114,8 +114,12 @@ class BEV(ConversionTechnology):
                         "fleet of BEV vehicles and the total passenger mileage demand. "
                         "The existing fleet is sourced from the UNECE dataset, and the "
                         "total passenger mileage demand is sourced from the "
-                        "PassengerMileageDemand dataset. The capacity is corrected for "
-                        "the peak demand share."
+                        "PassengerMileageDemand dataset. The years of construction "
+                        "are the UNECE new registrations within the lifetime, matched "
+                        "to the fleet: cars in the fleet but not in these "
+                        "registrations (older cars, used imports) are spread evenly "
+                        "over them. The capacity is corrected for the peak demand "
+                        "share."
                     ),
                     metadata=vehicle_capacity.metadata,
                 ),
@@ -148,5 +152,7 @@ class BEV(ConversionTechnology):
         """
         if not self.settings.investment.use_diffusion_rates:
             return self.max_diffusion_rate
-        diffusion_rates = TechnologyDiffusionMannhardt(source_path=self.source_path)
-        return diffusion_rates.get_max_diffusion_rate(self)
+        diffusion_rates = TechnologyDiffusion(
+            settings=self.settings, source_path=self.source_path
+        )
+        return diffusion_rates.get_max_diffusion_rate(self, proxy_technology="BEV")

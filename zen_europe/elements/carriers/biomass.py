@@ -9,11 +9,10 @@ from zen_creator.elements import Carrier
 from zen_creator.utils.attribute import Attribute
 
 from zen_europe.datasets.datasets.carrier.enspreso_biomass import (
-    EnspresoBiomassAvailability,
     EnspresoBiomassPrice,
 )
 from zen_europe.datasets.datasets.financial.ECB import ECBInflation
-from zen_europe.datasets.dataset_collections import biomass_spatial
+from zen_europe.datasets.dataset_collections.biomass_spatial import BiomassSpatial
 
 
 class Biomass(Carrier):
@@ -52,7 +51,7 @@ class Biomass(Carrier):
         "MINBIOMUN1": 1.0,
         "MINBIOSLU1": 0.0,
     }
-    
+
     # Explicit reference where no own regional distribution is available.
     _spatial_reference_commodity = "MINBIOWOO"
 
@@ -65,12 +64,13 @@ class Biomass(Carrier):
         self.get_inflation_rate = ecb.get_inflation_rate
 
     # ----Example of optional methods for overriding default attributes ------
-    
+
     def _set_availability_import(self) -> Attribute:
         """Return the import availability of biomass from spatially resolved ENSPRESO potentials."""
         if self.settings.availability.annual_cap_biomass_import:
             return self.availability_import
 
+        biomass_spatial = BiomassSpatial(source_path=self.source_path)
         attr = biomass_spatial.get_availability_import(
             element=self,
             usable_shares=self._biomass_usable_shares,
@@ -104,16 +104,17 @@ class Biomass(Carrier):
             )
 
         return attr
-    
+
     def _set_availability_import_yearly(self) -> Attribute:
         """Return the import availability of biomass from spatially resolved ENSPRESO potentials."""
         if self.settings.availability.annual_cap_biomass_import:
+            biomass_spatial = BiomassSpatial(source_path=self.source_path)
             return biomass_spatial.get_availability_import_yearly(
                 element=self,
                 usable_shares=self._biomass_usable_shares,
                 reference_commodity=(self._spatial_reference_commodity),
             )
-    
+
         return self.availability_import_yearly
 
     def _set_price_import(self) -> Attribute:

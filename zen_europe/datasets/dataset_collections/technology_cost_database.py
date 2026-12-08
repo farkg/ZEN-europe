@@ -1,8 +1,8 @@
 """Aggregated technology cost database.
 
 Combines capex/opex/efficiency/lifetime/construction-time figures from
-several independent technology-cost sources (DEA, TYNDP, DIW, LUW, EUREF,
-Potencia) into a single queryable database, following the same "many
+several independent technology-cost sources (DEA, DIW, LUW, EUREF, Potencia,
+Schmidt, Victoria) into a single queryable database, following the same "many
 agencies, one schema" approach as the legacy ``agg_financial_parameters.py``
 script this class replaces.
 
@@ -44,9 +44,6 @@ from zen_europe.datasets.datasets.financial.ECB import ECBInflation
 from zen_europe.datasets.datasets.financial.euref import EUREF
 from zen_europe.datasets.datasets.financial.luw import LUW
 from zen_europe.datasets.datasets.financial.potencia import Potencia
-from zen_europe.datasets.datasets.financial.tyndp_technology_cost import (
-    TYNDPTechnologyCost,
-)
 from zen_europe.datasets.datasets.technology.storage_technologies_schmidt import (
     StorageTechnologiesSchmidt,
 )
@@ -56,7 +53,6 @@ from zen_europe.datasets.datasets.technology.storage_technologies_victoria impor
 
 _AGENCY_DATASETS: dict[str, Callable[..., Dataset[Any]]] = {
     "dea": DEA,
-    "tyndp": TYNDPTechnologyCost,
     "diw": DIW,
     "luw": LUW,
     "euref": EUREF,
@@ -88,14 +84,16 @@ class TechnologyCostDatabase(DatasetCollection):
         self.settings = settings
         self._rows_cache: dict[tuple[str, str, str | None], pd.DataFrame] = {}
         super().__init__(source_path=source_path)
-        self._inflation = ECBInflation(source_path=self.source_path)
 
     def _get_data(self) -> Dict[str, Dataset[Any]]:
-        """Load all available agency cost data sources."""
+        """Load all available agency cost data sources and the ECB inflation."""
         if self.source_path is None:
             raise ValueError("source_path must be set to load the dataset collection.")
 
-        return {name: cls(self.source_path) for name, cls in _AGENCY_DATASETS.items()}
+        agencies = {
+            name: cls(self.source_path) for name, cls in _AGENCY_DATASETS.items()
+        }
+        return {**agencies, "ecb_inflation": ECBInflation(source_path=self.source_path)}
 
     # -------- outward-facing accessors ------------------
 
@@ -478,10 +476,11 @@ class TechnologyCostDatabase(DatasetCollection):
             return pd.Series(dtype=float)
 
         if variable in COST_VARIABLES:
+            inflation = cast(ECBInflation, self.data["ecb_inflation"])
             rows = rows.assign(
                 value=[
                     value
-                    * self._inflation.get_inflation_rate(
+                    * inflation.get_inflation_rate(
                         int(money_year_src), self.settings.time.price_year
                     )
                     for value, money_year_src in zip(
@@ -560,6 +559,8 @@ class TechnologyCostDatabase(DatasetCollection):
     ) -> pd.DataFrame:
         frames = []
         for agency, dataset in self.data.items():
+            if agency not in _AGENCY_DATASETS:
+                continue
             df = cast(Any, dataset).get_costs()
             size: str | slice = slice(None) if plant_size is None else plant_size
             key = (technology, size, slice(None), variable, slice(None))

@@ -3,13 +3,10 @@ from __future__ import annotations
 from typing import TYPE_CHECKING
 
 from zen_europe.datasets.dataset_collections.clinker_data import ClinkerData
+from zen_europe.datasets.dataset_collections.technology_diffusion import (
+    TechnologyDiffusion,
+)
 from zen_europe.datasets.datasets.carrier.aidres import Aidres
-from zen_europe.datasets.datasets.technology.ecra_technology_papers import (
-    ECRATechnologyPapers,
-)
-from zen_europe.datasets.datasets.technology.technology_diffusion_mannhardt import (
-    TechnologyDiffusionMannhardt,
-)
 
 if TYPE_CHECKING:
     from zen_creator.model import Model
@@ -111,8 +108,8 @@ class WasteToCementFuel(RetrofittingTechnology):
         Returns:
             Attribute: An Attribute object containing the specific capex data.
         """
-        ecra_dataset = ECRATechnologyPapers(source_path=self.source_path)
-        return ecra_dataset.get_capex_specific_retrofitting(self)
+        clinker_data = ClinkerData(source_path=self.source_path)
+        return clinker_data.get_capex_specific_retrofitting(self)
 
     def _set_capacity_existing(self) -> Attribute:
         """
@@ -141,5 +138,7 @@ class WasteToCementFuel(RetrofittingTechnology):
         """
         if not self.settings.investment.use_diffusion_rates:
             return self.max_diffusion_rate
-        diffusion_rates = TechnologyDiffusionMannhardt(source_path=self.source_path)
-        return diffusion_rates.get_max_diffusion_rate(self)
+        diffusion_rates = TechnologyDiffusion(
+            settings=self.settings, source_path=self.source_path
+        )
+        return diffusion_rates.get_max_diffusion_rate(self, proxy_technology="thermal")

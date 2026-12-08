@@ -31,6 +31,8 @@ class CacheSettings(SettingsCategory):
     overwrite_powerplantmatching: bool = False
     overwrite_dac_costs_sievert: bool = False
     overwrite_enspreso2: bool = False
+    overwrite_windeurope: bool = False
+    overwrite_world_bank_pink_sheet: bool = False
 
 
 class CacheArtifactKind(str, Enum):
@@ -79,12 +81,17 @@ CACHE_PROVIDERS = (
     CacheProvider(
         "dea",
         CacheArtifactKind.DERIVED_CACHE,
-        ("03-technology/cost/dea/dea_processed.feather",),
+        ("03-technology/cost/dea/dea_processed*.feather",),
     ),
     CacheProvider(
         "ecb",
         CacheArtifactKind.DOWNLOADED_SOURCE,
         ("04-monetary/ecb/ecb_inflation.csv", "04-monetary/ecb/ecb_dollar_to_euro.csv"),
+    ),
+    CacheProvider(
+        "world_bank_pink_sheet",
+        CacheArtifactKind.DOWNLOADED_SOURCE,
+        ("02-carrier/fuel_prices/world_bank_pink_sheet_monthly.csv",),
     ),
     CacheProvider(
         "greenhouse_gas_and_worldbank",
@@ -150,6 +157,16 @@ CACHE_PROVIDERS = (
             "03-technology/potential_capacity_renewables/"
             "enspreso2_onshore_wind_nuts.gpkg",
         ),
+    ),
+    CacheProvider(
+        "windeurope",
+        CacheArtifactKind.DOWNLOADED_SOURCE,
+        ("03-technology/capacity_existing/windeurope/windeurope_*.pdf",),
+    ),
+    CacheProvider(
+        "windeurope",
+        CacheArtifactKind.DERIVED_CACHE,
+        ("03-technology/capacity_existing/windeurope/windeurope_installations.csv",),
     ),
     CacheProvider(
         "powerplantmatching",

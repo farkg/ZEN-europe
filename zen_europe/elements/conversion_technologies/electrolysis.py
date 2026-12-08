@@ -4,15 +4,16 @@ from typing import TYPE_CHECKING, cast
 
 import pandas as pd
 
+from zen_europe.datasets.dataset_collections.electrolysis_capacity import (
+    ElectrolysisCapacity,
+)
 from zen_europe.datasets.dataset_collections.technology_cost_database import (
     TechnologyCostDatabase,
 )
-from zen_europe.datasets.datasets.financial.dea import DEA
-from zen_europe.datasets.datasets.technology.hydrogen_europe import HydrogenEurope
-from zen_europe.datasets.datasets.technology.technology_diffusion_mannhardt import (
-    TechnologyDiffusionMannhardt,
+from zen_europe.datasets.dataset_collections.technology_diffusion import (
+    TechnologyDiffusion,
 )
-from zen_europe.utils.utils import format_capacity_existing
+from zen_europe.datasets.datasets.financial.dea import DEA
 
 if TYPE_CHECKING:
     from zen_creator.model import Model
@@ -121,14 +122,19 @@ class Electrolysis(ConversionTechnology):
         tech_db = TechnologyCostDatabase(
             settings=self.settings, source_path=self.source_path
         )
+
         cf = self._electricity_conversion_factor()
         attr = tech_db.get_capex_specific_conversion(self)
-        if attr.df is not None:
-            data = cast(pd.Series, attr.df) * cf
-            attr.set_data(df=data, source=attr.sources[-1])
-        else:
-            value = cast(float, attr.default_value) * cf
-            attr.set_data(default_value=value, source=attr.sources[-1])
+
+        default_value = cast(float, attr.default_value) * cf
+        data = cast(pd.Series, attr.df) * cf if attr.df is not None else None
+
+        attr.set_data(
+            default_value=default_value,
+            df=data,
+            source=attr.sources[-1],
+        )
+
         return attr
 
     def _set_opex_specific_fixed(self) -> Attribute:
@@ -179,23 +185,9 @@ class Electrolysis(ConversionTechnology):
             Attribute: An Attribute object containing the existing capacity data.
         """
         if self.settings.investment.use_existing_capacities:
-            hydrogen_europe_dataset = HydrogenEurope(source_path=self.source_path)
-            raw_capacity = hydrogen_europe_dataset.get_capacity_existing()
-            cf = self._electricity_conversion_factor()
-            capacity_existing = format_capacity_existing(
-                cast(pd.Series, raw_capacity.squeeze()) / cf
-            )
-            attr = self.capacity_existing
-            source = SourceInformation(
-                description=(
-                    "The existing capacity of electrolysis is based on data from "
-                    "Hydrogen Europe (2024). The data is reported in electricity "
-                    "units, so we convert it to H2 quantities."
-                ),
-                metadata=hydrogen_europe_dataset.metadata,
-            )
-            attr.set_data(df=capacity_existing, source=source, unit="MW")
-            return attr
+            return ElectrolysisCapacity(
+                source_path=self.source_path
+            ).get_capacity_existing(self, self._electricity_conversion_factor())
         else:
             attr = self.capacity_existing
             attr.set_data(
@@ -213,5 +205,9 @@ class Electrolysis(ConversionTechnology):
         """
         if not self.settings.investment.use_diffusion_rates:
             return self.max_diffusion_rate
-        diffusion_rates = TechnologyDiffusionMannhardt(source_path=self.source_path)
-        return diffusion_rates.get_max_diffusion_rate(self)
+        diffusion_rates = TechnologyDiffusion(
+            settings=self.settings, source_path=self.source_path
+        )
+        return diffusion_rates.get_max_diffusion_rate(
+            self, proxy_technology="wind_offshore"
+        )

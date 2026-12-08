@@ -6,14 +6,17 @@ from zen_europe.datasets.dataset_collections.industrial_waste_heat import (
     IndustrialWasteHeat,
 )
 from zen_europe.datasets.dataset_collections.steel_demand import SteelDemand
+from zen_europe.datasets.dataset_collections.steel_process_emissions import (
+    SteelProcessEmissions,
+)
+from zen_europe.datasets.dataset_collections.technology_diffusion import (
+    TechnologyDiffusion,
+)
 from zen_europe.datasets.datasets.technology.agora_industry_steel import (
     AgoraIndustrySteel,
 )
 from zen_europe.datasets.datasets.technology.steel_technologies_woertler import (
     SteelTechnologiesWoertler,
-)
-from zen_europe.datasets.datasets.technology.technology_diffusion_mannhardt import (
-    TechnologyDiffusionMannhardt,
 )
 
 if TYPE_CHECKING:
@@ -108,8 +111,9 @@ class BF_BOF(ConversionTechnology):
         Returns:
             Attribute: An Attribute object containing the carbon intensity data.
         """
-        agora_dataset = AgoraIndustrySteel(source_path=self.source_path)
-        return agora_dataset.get_carbon_intensity_technology(self)
+        return SteelProcessEmissions(
+            source_path=self.source_path
+        ).get_carbon_intensity_technology(self)
 
     def _set_capacity_existing(self) -> Attribute:
         """
@@ -138,5 +142,7 @@ class BF_BOF(ConversionTechnology):
         """
         if not self.settings.investment.use_diffusion_rates:
             return self.max_diffusion_rate
-        diffusion_rates = TechnologyDiffusionMannhardt(source_path=self.source_path)
-        return diffusion_rates.get_max_diffusion_rate(self)
+        diffusion_rates = TechnologyDiffusion(
+            settings=self.settings, source_path=self.source_path
+        )
+        return diffusion_rates.get_max_diffusion_rate(self, proxy_technology="thermal")
