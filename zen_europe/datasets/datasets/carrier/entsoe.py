@@ -219,7 +219,7 @@ class ENTSOE(Dataset[pd.DataFrame]):
 
     def __init__(
         self,
-        settings: Settings,
+        settings: Settings | None,
         set_nodes: list[str],
         source_path: Path | str | None = None,
     ):
@@ -420,6 +420,241 @@ class ENTSOE(Dataset[pd.DataFrame]):
             names=["edge", "year_construction"],
         )
         return capacity.rename("capacity_existing").to_frame()
+
+    def get_transmission_capacity_sources(self, year: int | None = None, monthly: bool | None = None) -> dict:
+        """Full-scope NTC sources [MW]: combine timelines, then take maxima."""
+        import tempfile
+
+        if self.source_path is None:
+            raise ValueError("source_path must be set to load/cache NTC sources")
+
+        requested_year = (
+            self.settings.time.reference_year - 1
+            if year is None
+            else year
+        )
+        if not isinstance(requested_year, int) or isinstance(requested_year, bool):
+            raise TypeError("year must be an integer delivery year")
+
+        year = min(requested_year, self.last_entsoe_year)
+        if year != requested_year:
+            logger.info("NTC year %s exceeds the calendar-year cap; using %s", requested_year, year)
+
+        monthly = (
+            self.settings.data_source.use_monthly_entsoe_ntc
+            if monthly is None
+            else monthly
+        )
+        if not isinstance(monthly, bool):
+            raise TypeError("monthly must be True (month-ahead) or False (year-ahead)")
+
+        product = "monthahead" if monthly else "yearahead"
+        directory = (Path(self.source_path) / "02-carrier" / "entsoe" / "ntc_sources")
+
+        registry_bytes = (directory / "candidates.json").read_bytes()
+        fingerprint = hashlib.sha256(registry_bytes).hexdigest()[:12]
+        cache = directory / f"{year}_{product}_{fingerprint}.json"
+
+        if cache.exists() and not self.settings.cache.overwrite_entsoe:
+            return json.loads(cache.read_text(encoding="utf-8"))
+
+        registry = json.loads(registry_bytes)
+        start, end = self._year_bounds(year)
+
+        # Initialise once before worker threads share the client.
+        _ = self._entsoe_client
+
+        def query(eic_from, eic_to):
+            return self._query_ntc_source_series(eic_from, eic_to, start, end, monthly)
+
+        result = dict(
+            year=year,
+            product=product,
+            borders=self._select_transmission_sources(registry, query, _map_parallel))
+
+        handle, temporary = tempfile.mkstemp(prefix=cache.name + ".", suffix=".tmp", dir=directory)
+        try:
+            with os.fdopen(handle, "w", encoding="utf-8") as stream:
+                json.dump(result, stream, indent=2, allow_nan=False)
+                stream.write("\n")
+            os.replace(temporary, cache)
+        finally:
+            if os.path.exists(temporary):
+                os.unlink(temporary)
+
+        return result
+
+    def _query_ntc_source_series(self, area_from, area_to, start, end, monthly):
+        """Return parsed MW observations with their explicit validity ends.
+
+        Retaining Period/resolution boundaries allows interval alignment without
+        carrying a value into a reporting gap or beyond its declared period.
+        """
+        import bs4
+        from entsoe.series_parsers import _resolution_to_timedelta
+
+        client = self._entsoe_client
+        method = (
+            client.query_net_transfer_capacity_monthahead
+            if monthly
+            else client.query_net_transfer_capacity_yearahead
+        )
+
+        try:
+            xml = _request_with_retry(
+                lambda: method(country_code_from=area_from, country_code_to=area_to, start=start, end=end),
+                (f"Transmission capacity series from {area_from} to {area_to}"),
+                )
+        except _SKIP_ERRORS:
+            return pd.DataFrame(columns=["value", "end"])
+
+        soup = bs4.BeautifulSoup(xml, "html.parser")
+        frames = []
+
+        for timeseries in soup.find_all("timeseries"):
+            curve = timeseries.find("curvetype").text
+
+            for period in timeseries.find_all("period"):
+                # Reuse entsoe-py's value parser for each declared Period.
+                fragment = (f"<TimeSeries><curveType>{curve}</curveType>{period}</TimeSeries>")
+                values = parse_crossborder_flows(fragment)
+
+                if values.empty:
+                    continue
+
+                offset = pd.tseries.frequencies.to_offset(_resolution_to_timedelta(period.find("resolution").text))
+                period_end = pd.Timestamp(period.find("end").text)
+
+                frame = pd.DataFrame(
+                    dict(
+                        value=values,
+                        end=[min(t + offset, period_end, end).tz_convert("UTC") for t in values.index],
+                        ),
+                    )
+                frame.index = pd.DatetimeIndex([max(t, start).tz_convert("UTC") for t in frame.index])
+                frame = frame.loc[frame.index < frame["end"]]
+                frames.append(frame)
+
+        if not frames:
+            return pd.DataFrame(columns=["value", "end"])
+
+        result = pd.concat(frames).sort_index()
+
+        # Identical repeated records are harmless. Conflicting records cannot
+        # define a unique timeline and require inspection rather than guessing.
+        result = (result.reset_index(names="time").drop_duplicates().set_index("time"))
+
+        if not result.index.is_unique:
+            raise ValueError(f"Conflicting NTC intervals for {area_from} -> {area_to}")
+
+        if len(result) > 1 and (result["end"].iloc[:-1].array > result.index[1:].array).any():
+            raise ValueError(f"Overlapping NTC intervals for {area_from} -> {area_to}")
+
+        return result
+
+    @staticmethod
+    def _select_transmission_sources(registry, query, map_queries=map):
+        """Combine signed intervals before maximising; never fill missing terms."""
+        from itertools import groupby
+
+        areas = registry["areas"]
+        values = {}
+        output = []
+
+        for border in registry["borders"]:
+            for reverse in (False, True):
+                bf, bt = (border["countries"][::-1] if reverse else border["countries"])
+
+                def terms(candidate):
+                    return [
+                        (p[1], p[0], p[2] if len(p) == 3 else 1)
+                        if reverse
+                        else (p[0], p[1], p[2] if len(p) == 3 else 1)
+                        for p in candidate["queries"]
+                    ]
+
+                def name(candidate):
+                    return "".join((" - " if sign < 0 else (" + " if i else "")) + a + "->" + b for i, (a, b, sign) in enumerate(terms(candidate)))
+
+                candidates = sorted(border["candidates"], key=lambda c: (c["extra_countries"], name(c)))
+
+                zero = None
+                selected = None
+
+                for _, tier in groupby(candidates, key=lambda c: c["extra_countries"]):
+                    tier = list(tier)
+
+                    needed = sorted({(areas[a]["eic"], areas[b]["eic"]) for c in tier for a, b, sign in terms(c)} - values.keys())
+
+                    def fetch(pair):
+                        return query(*pair)
+
+                    for pair, value in zip(needed, map_queries(fetch, needed), strict=True):
+                        values[pair] = value
+
+                    available = []
+
+                    for c in tier:
+                        inputs = [values[areas[a]["eic"], areas[b]["eic"]] for a, b, sign in terms(c)]
+
+                        if any(frame.empty for frame in inputs):
+                            continue
+
+                        # The expression can change at any input's start/end. End timestamps are exclusive.
+                        grid = pd.DatetimeIndex(sorted({t for frame in inputs for t in (list(frame.index) + list(frame["end"]))}))
+
+                        columns = []
+
+                        for frame, (_, _, sign) in zip(inputs, terms(c), strict=True):
+                            aligned = frame.reindex(grid, method="ffill")
+                            valid = (aligned["end"].notna() & (grid < aligned["end"]))
+                            columns.append(aligned["value"].where(valid) * sign)
+
+                        combined = pd.concat(columns, axis=1).sum(axis=1, min_count=len(columns))
+                        combined = combined.loc[(grid < max(grid)) & combined.notna()]
+
+                        if combined.empty:
+                            continue
+
+                        total = float(combined.max())
+
+                        if not pd.notna(total) or total < 0:
+                            continue
+
+                        record = dict(
+                            border_from=bf,
+                            border_to=bt,
+                            value_mw=total,
+                            status="data" if total > 0 else "zero",
+                            countries_from=(c["countries_to"] if reverse else c["countries_from"]),
+                            countries_to=(c["countries_from"] if reverse else c["countries_to"]),
+                            candidate=name(c),
+                            )
+
+                        if total > 0:
+                            available.append((total, name(c), record))
+                        elif zero is None:
+                            zero = record
+
+                    if available:
+                        selected = min(available, key=lambda item: (-item[0], item[1]))[2]
+                        break
+
+                output.append(
+                    selected
+                    or zero
+                    or dict(
+                        border_from=bf,
+                        border_to=bt,
+                        value_mw=None,
+                        status="no_data",
+                        countries_from=[],
+                        countries_to=[],
+                        candidate=None,
+                    )
+                )
+
+        return sorted(output, key=lambda r: (r["border_from"], r["border_to"]))
 
     # -------- per-country query loops ------------------
 

@@ -14,8 +14,6 @@ test.py
 /data/raw_data/01-energy_system/eea_ghg_inventory/*.csv
 /data/raw_data/01-energy_system/global_carbon_budget/*.csv
 /data/raw_data/01-energy_system/worldbank_population/*.csv
-/data/raw_data/02-carrier/entsoe/*.feather
-/data/raw_data/02-carrier/entsoe/*.json
 /data/raw_data/02-carrier/eurostat/*.feather
 /data/raw_data/02-carrier/eurostat/*.json
 /data/raw_data/02-carrier/heat/jrc_idees/useful_thermal_energy_service.feather
@@ -40,6 +38,11 @@ test.py
 /data/raw_data/03-technology/passenger_cars/vehicle_tech_parameters.csv
 /data/raw_data/04-monetary/ecb/ecb_inflation.csv
 /data/raw_data/04-monetary/ecb/ecb_dollar_to_euro.csv
+# Generated ENTSO-E caches; retain the required query catalogue.
+/data/raw_data/02-carrier/entsoe/*
+!/data/raw_data/02-carrier/entsoe/ntc_sources/
+/data/raw_data/02-carrier/entsoe/ntc_sources/*
+!/data/raw_data/02-carrier/entsoe/ntc_sources/candidates.json
 
 
 # Byte-compiled / optimized / DLL files

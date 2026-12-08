@@ -1,0 +1,2854 @@
+{
+  "countries": [
+    "AT",
+    "BE",
+    "BG",
+    "CH",
+    "CZ",
+    "DE",
+    "DK",
+    "EE",
+    "EL",
+    "ES",
+    "FI",
+    "FR",
+    "HR",
+    "HU",
+    "IE",
+    "IT",
+    "LT",
+    "LU",
+    "LV",
+    "NL",
+    "NO",
+    "PL",
+    "PT",
+    "RO",
+    "SE",
+    "SI",
+    "SK",
+    "UK"
+  ],
+  "areas": {
+    "NIE": {
+      "name": "NIE",
+      "eic": "10Y1001A1001A016",
+      "countries": [
+        "UK"
+      ]
+    },
+    "EE": {
+      "name": "EE",
+      "eic": "10Y1001A1001A39I",
+      "countries": [
+        "EE"
+      ]
+    },
+    "SE_1": {
+      "name": "SE1",
+      "eic": "10Y1001A1001A44P",
+      "countries": [
+        "SE"
+      ]
+    },
+    "SE_2": {
+      "name": "SE2",
+      "eic": "10Y1001A1001A45N",
+      "countries": [
+        "SE"
+      ]
+    },
+    "SE_3": {
+      "name": "SE3",
+      "eic": "10Y1001A1001A46L",
+      "countries": [
+        "SE"
+      ]
+    },
+    "SE_4": {
+      "name": "SE4",
+      "eic": "10Y1001A1001A47J",
+      "countries": [
+        "SE"
+      ]
+    },
+    "IE_SEM": {
+      "name": "IE(SEM)",
+      "eic": "10Y1001A1001A59C",
+      "countries": [
+        "IE",
+        "UK"
+      ]
+    },
+    "DE_AT_LU": {
+      "name": "DE-AT-LU",
+      "eic": "10Y1001A1001A63L",
+      "countries": [
+        "AT",
+        "DE",
+        "LU"
+      ]
+    },
+    "IT_GR": {
+      "name": "IT-GR",
+      "eic": "10Y1001A1001A66F",
+      "countries": [
+        "IT"
+      ]
+    },
+    "IT_NORD_SI": {
+      "name": "IT-North-SI",
+      "eic": "10Y1001A1001A67D",
+      "countries": [
+        "IT"
+      ]
+    },
+    "IT_NORD_CH": {
+      "name": "IT-North-CH",
+      "eic": "10Y1001A1001A68B",
+      "countries": [
+        "IT"
+      ]
+    },
+    "IT_BRNN": {
+      "name": "IT-Brindisi",
+      "eic": "10Y1001A1001A699",
+      "countries": [
+        "IT"
+      ]
+    },
+    "IT_NORD": {
+      "name": "IT-North",
+      "eic": "10Y1001A1001A73I",
+      "countries": [
+        "IT"
+      ]
+    },
+    "IT_SUD": {
+      "name": "IT-South",
+      "eic": "10Y1001A1001A788",
+      "countries": [
+        "IT"
+      ]
+    },
+    "DK_CA": {
+      "name": "DK",
+      "eic": "10Y1001A1001A796",
+      "countries": [
+        "DK"
+      ]
+    },
+    "IT_NORD_AT": {
+      "name": "IT-North-AT",
+      "eic": "10Y1001A1001A80L",
+      "countries": [
+        "IT"
+      ]
+    },
+    "IT_NORD_FR": {
+      "name": "IT-North-FR",
+      "eic": "10Y1001A1001A81J",
+      "countries": [
+        "IT"
+      ]
+    },
+    "DE_LU": {
+      "name": "DE-LU",
+      "eic": "10Y1001A1001A82H",
+      "countries": [
+        "DE",
+        "LU"
+      ]
+    },
+    "GB_IFA": {
+      "name": "GB(IFA)",
+      "eic": "10Y1001C--00098F",
+      "countries": [
+        "UK"
+      ]
+    },
+    "AT": {
+      "name": "AT",
+      "eic": "10YAT-APG------L",
+      "countries": [
+        "AT"
+      ]
+    },
+    "BE": {
+      "name": "BE",
+      "eic": "10YBE----------2",
+      "countries": [
+        "BE"
+      ]
+    },
+    "BG": {
+      "name": "BG",
+      "eic": "10YCA-BULGARIA-R",
+      "countries": [
+        "BG"
+      ]
+    },
+    "CH": {
+      "name": "CH",
+      "eic": "10YCH-SWISSGRIDZ",
+      "countries": [
+        "CH"
+      ]
+    },
+    "CZ": {
+      "name": "CZ",
+      "eic": "10YCZ-CEPS-----N",
+      "countries": [
+        "CZ"
+      ]
+    },
+    "DE_TRANSNET": {
+      "name": "DE(TransnetBW)",
+      "eic": "10YDE-ENBW-----N",
+      "countries": [
+        "DE"
+      ]
+    },
+    "DE_TENNET": {
+      "name": "DE(TenneT GER)",
+      "eic": "10YDE-EON------1",
+      "countries": [
+        "DE"
+      ]
+    },
+    "DE_AMPRION": {
+      "name": "DE(Amprion)",
+      "eic": "10YDE-RWENET---I",
+      "countries": [
+        "DE"
+      ]
+    },
+    "DE_50HZ": {
+      "name": "DE(50Hertz)",
+      "eic": "10YDE-VE-------2",
+      "countries": [
+        "DE"
+      ]
+    },
+    "DK_1": {
+      "name": "DK1",
+      "eic": "10YDK-1--------W",
+      "countries": [
+        "DK"
+      ]
+    },
+    "DK_2": {
+      "name": "DK2",
+      "eic": "10YDK-2--------M",
+      "countries": [
+        "DK"
+      ]
+    },
+    "PL_CZ": {
+      "name": "PL-CZ",
+      "eic": "10YDOM-1001A082L",
+      "countries": [
+        "CZ",
+        "PL"
+      ]
+    },
+    "CZ_DE_SK": {
+      "name": "CZ-DE-SK",
+      "eic": "10YDOM-CZ-DE-SKK",
+      "countries": [
+        "CZ",
+        "DE",
+        "SK"
+      ]
+    },
+    "ES": {
+      "name": "ES",
+      "eic": "10YES-REE------0",
+      "countries": [
+        "ES"
+      ]
+    },
+    "FI": {
+      "name": "FI",
+      "eic": "10YFI-1--------U",
+      "countries": [
+        "FI"
+      ]
+    },
+    "FR": {
+      "name": "FR",
+      "eic": "10YFR-RTE------C",
+      "countries": [
+        "FR"
+      ]
+    },
+    "GB": {
+      "name": "GB",
+      "eic": "10YGB----------A",
+      "countries": [
+        "UK"
+      ]
+    },
+    "GR": {
+      "name": "GR",
+      "eic": "10YGR-HTSO-----Y",
+      "countries": [
+        "EL"
+      ]
+    },
+    "HR": {
+      "name": "HR",
+      "eic": "10YHR-HEP------M",
+      "countries": [
+        "HR"
+      ]
+    },
+    "HU": {
+      "name": "HU",
+      "eic": "10YHU-MAVIR----U",
+      "countries": [
+        "HU"
+      ]
+    },
+    "IE": {
+      "name": "IE",
+      "eic": "10YIE-1001A00010",
+      "countries": [
+        "IE"
+      ]
+    },
+    "IT": {
+      "name": "IT",
+      "eic": "10YIT-GRTN-----B",
+      "countries": [
+        "IT"
+      ]
+    },
+    "LT": {
+      "name": "LT",
+      "eic": "10YLT-1001A0008Q",
+      "countries": [
+        "LT"
+      ]
+    },
+    "LU": {
+      "name": "LU",
+      "eic": "10YLU-CEGEDEL-NQ",
+      "countries": [
+        "LU"
+      ]
+    },
+    "LV": {
+      "name": "LV",
+      "eic": "10YLV-1001A00074",
+      "countries": [
+        "LV"
+      ]
+    },
+    "NL": {
+      "name": "NL",
+      "eic": "10YNL----------L",
+      "countries": [
+        "NL"
+      ]
+    },
+    "NO": {
+      "name": "NO",
+      "eic": "10YNO-0--------C",
+      "countries": [
+        "NO"
+      ]
+    },
+    "NO_1": {
+      "name": "NO1",
+      "eic": "10YNO-1--------2",
+      "countries": [
+        "NO"
+      ]
+    },
+    "NO_2": {
+      "name": "NO2",
+      "eic": "10YNO-2--------T",
+      "countries": [
+        "NO"
+      ]
+    },
+    "NO_3": {
+      "name": "NO3",
+      "eic": "10YNO-3--------J",
+      "countries": [
+        "NO"
+      ]
+    },
+    "NO_4": {
+      "name": "NO4",
+      "eic": "10YNO-4--------9",
+      "countries": [
+        "NO"
+      ]
+    },
+    "PL": {
+      "name": "PL",
+      "eic": "10YPL-AREA-----S",
+      "countries": [
+        "PL"
+      ]
+    },
+    "PT": {
+      "name": "PT",
+      "eic": "10YPT-REN------W",
+      "countries": [
+        "PT"
+      ]
+    },
+    "RO": {
+      "name": "RO",
+      "eic": "10YRO-TEL------P",
+      "countries": [
+        "RO"
+      ]
+    },
+    "SE": {
+      "name": "SE",
+      "eic": "10YSE-1--------K",
+      "countries": [
+        "SE"
+      ]
+    },
+    "SI": {
+      "name": "SI",
+      "eic": "10YSI-ELES-----O",
+      "countries": [
+        "SI"
+      ]
+    },
+    "SK": {
+      "name": "SK",
+      "eic": "10YSK-SEPS-----K",
+      "countries": [
+        "SK"
+      ]
+    },
+    "GB_ELECLINK": {
+      "name": "GB(ElecLink)",
+      "eic": "11Y0-0000-0265-K",
+      "countries": [
+        "UK"
+      ]
+    },
+    "GB_IFA2": {
+      "name": "GB(IFA2)",
+      "eic": "17Y0000009369493",
+      "countries": [
+        "UK"
+      ]
+    },
+    "DK_1_NO_1": {
+      "name": "DK1-NO1",
+      "eic": "46Y000000000007M",
+      "countries": [
+        "DK",
+        "NO"
+      ]
+    }
+  },
+  "borders": [
+    {
+      "countries": [
+        "AT",
+        "CH"
+      ],
+      "candidates": [
+        {
+          "queries": [
+            [
+              "AT",
+              "CH"
+            ]
+          ],
+          "countries_from": [
+            "AT"
+          ],
+          "countries_to": [
+            "CH"
+          ],
+          "extra_countries": 0,
+          "name": "AT->CH"
+        },
+        {
+          "queries": [
+            [
+              "DE_AT_LU",
+              "CH"
+            ]
+          ],
+          "countries_from": [
+            "AT",
+            "DE",
+            "LU"
+          ],
+          "countries_to": [
+            "CH"
+          ],
+          "extra_countries": 2,
+          "name": "DE_AT_LU->CH"
+        }
+      ]
+    },
+    {
+      "countries": [
+        "AT",
+        "CZ"
+      ],
+      "candidates": [
+        {
+          "queries": [
+            [
+              "AT",
+              "CZ"
+            ]
+          ],
+          "countries_from": [
+            "AT"
+          ],
+          "countries_to": [
+            "CZ"
+          ],
+          "extra_countries": 0,
+          "name": "AT->CZ"
+        },
+        {
+          "queries": [
+            [
+              "DE_AT_LU",
+              "CZ"
+            ]
+          ],
+          "countries_from": [
+            "AT",
+            "DE",
+            "LU"
+          ],
+          "countries_to": [
+            "CZ"
+          ],
+          "extra_countries": 2,
+          "name": "DE_AT_LU->CZ"
+        }
+      ]
+    },
+    {
+      "countries": [
+        "AT",
+        "DE"
+      ],
+      "candidates": [
+        {
+          "queries": [
+            [
+              "AT",
+              "DE_TRANSNET"
+            ],
+            [
+              "AT",
+              "DE_TENNET"
+            ],
+            [
+              "AT",
+              "DE_AMPRION"
+            ]
+          ],
+          "countries_from": [
+            "AT"
+          ],
+          "countries_to": [
+            "DE"
+          ],
+          "extra_countries": 0,
+          "name": "AT->DE_TRANSNET + AT->DE_TENNET + AT->DE_AMPRION"
+        },
+        {
+          "queries": [
+            [
+              "AT",
+              "DE_LU"
+            ]
+          ],
+          "countries_from": [
+            "AT"
+          ],
+          "countries_to": [
+            "DE",
+            "LU"
+          ],
+          "extra_countries": 1,
+          "name": "AT->DE_LU"
+        }
+      ]
+    },
+    {
+      "countries": [
+        "AT",
+        "HU"
+      ],
+      "candidates": [
+        {
+          "queries": [
+            [
+              "AT",
+              "HU"
+            ]
+          ],
+          "countries_from": [
+            "AT"
+          ],
+          "countries_to": [
+            "HU"
+          ],
+          "extra_countries": 0,
+          "name": "AT->HU"
+        },
+        {
+          "queries": [
+            [
+              "DE_AT_LU",
+              "HU"
+            ]
+          ],
+          "countries_from": [
+            "AT",
+            "DE",
+            "LU"
+          ],
+          "countries_to": [
+            "HU"
+          ],
+          "extra_countries": 2,
+          "name": "DE_AT_LU->HU"
+        }
+      ]
+    },
+    {
+      "countries": [
+        "AT",
+        "IT"
+      ],
+      "candidates": [
+        {
+          "queries": [
+            [
+              "AT",
+              "IT"
+            ]
+          ],
+          "countries_from": [
+            "AT"
+          ],
+          "countries_to": [
+            "IT"
+          ],
+          "extra_countries": 0,
+          "name": "AT->IT"
+        },
+        {
+          "queries": [
+            [
+              "AT",
+              "IT_NORD"
+            ]
+          ],
+          "countries_from": [
+            "AT"
+          ],
+          "countries_to": [
+            "IT"
+          ],
+          "extra_countries": 0,
+          "name": "AT->IT_NORD"
+        },
+        {
+          "queries": [
+            [
+              "DE_AT_LU",
+              "IT_NORD"
+            ]
+          ],
+          "countries_from": [
+            "AT",
+            "DE",
+            "LU"
+          ],
+          "countries_to": [
+            "IT"
+          ],
+          "extra_countries": 2,
+          "name": "DE_AT_LU->IT_NORD"
+        },
+        {
+          "queries": [
+            [
+              "DE_AT_LU",
+              "IT_NORD_AT"
+            ]
+          ],
+          "countries_from": [
+            "AT",
+            "DE",
+            "LU"
+          ],
+          "countries_to": [
+            "IT"
+          ],
+          "extra_countries": 2,
+          "name": "DE_AT_LU->IT_NORD_AT"
+        }
+      ]
+    },
+    {
+      "countries": [
+        "AT",
+        "SI"
+      ],
+      "candidates": [
+        {
+          "queries": [
+            [
+              "AT",
+              "SI"
+            ]
+          ],
+          "countries_from": [
+            "AT"
+          ],
+          "countries_to": [
+            "SI"
+          ],
+          "extra_countries": 0,
+          "name": "AT->SI"
+        },
+        {
+          "queries": [
+            [
+              "DE_AT_LU",
+              "SI"
+            ]
+          ],
+          "countries_from": [
+            "AT",
+            "DE",
+            "LU"
+          ],
+          "countries_to": [
+            "SI"
+          ],
+          "extra_countries": 2,
+          "name": "DE_AT_LU->SI"
+        }
+      ]
+    },
+    {
+      "countries": [
+        "BE",
+        "DE"
+      ],
+      "candidates": [
+        {
+          "queries": [
+            [
+              "BE",
+              "DE_AMPRION"
+            ]
+          ],
+          "countries_from": [
+            "BE"
+          ],
+          "countries_to": [
+            "DE"
+          ],
+          "extra_countries": 0,
+          "name": "BE->DE_AMPRION"
+        },
+        {
+          "queries": [
+            [
+              "BE",
+              "DE_LU"
+            ]
+          ],
+          "countries_from": [
+            "BE"
+          ],
+          "countries_to": [
+            "DE",
+            "LU"
+          ],
+          "extra_countries": 1,
+          "name": "BE->DE_LU"
+        },
+        {
+          "queries": [
+            [
+              "BE",
+              "DE_AT_LU"
+            ]
+          ],
+          "countries_from": [
+            "BE"
+          ],
+          "countries_to": [
+            "AT",
+            "DE",
+            "LU"
+          ],
+          "extra_countries": 2,
+          "name": "BE->DE_AT_LU"
+        }
+      ]
+    },
+    {
+      "countries": [
+        "BE",
+        "FR"
+      ],
+      "candidates": [
+        {
+          "queries": [
+            [
+              "BE",
+              "FR"
+            ]
+          ],
+          "countries_from": [
+            "BE"
+          ],
+          "countries_to": [
+            "FR"
+          ],
+          "extra_countries": 0,
+          "name": "BE->FR"
+        }
+      ]
+    },
+    {
+      "countries": [
+        "BE",
+        "LU"
+      ],
+      "candidates": [
+        {
+          "queries": [
+            [
+              "BE",
+              "LU"
+            ]
+          ],
+          "countries_from": [
+            "BE"
+          ],
+          "countries_to": [
+            "LU"
+          ],
+          "extra_countries": 0,
+          "name": "BE->LU"
+        },
+        {
+          "queries": [
+            [
+              "BE",
+              "DE_LU"
+            ]
+          ],
+          "countries_from": [
+            "BE"
+          ],
+          "countries_to": [
+            "DE",
+            "LU"
+          ],
+          "extra_countries": 1,
+          "name": "BE->DE_LU"
+        },
+        {
+          "queries": [
+            [
+              "BE",
+              "DE_AT_LU"
+            ]
+          ],
+          "countries_from": [
+            "BE"
+          ],
+          "countries_to": [
+            "AT",
+            "DE",
+            "LU"
+          ],
+          "extra_countries": 2,
+          "name": "BE->DE_AT_LU"
+        }
+      ]
+    },
+    {
+      "countries": [
+        "BE",
+        "NL"
+      ],
+      "candidates": [
+        {
+          "queries": [
+            [
+              "BE",
+              "NL"
+            ]
+          ],
+          "countries_from": [
+            "BE"
+          ],
+          "countries_to": [
+            "NL"
+          ],
+          "extra_countries": 0,
+          "name": "BE->NL"
+        }
+      ]
+    },
+    {
+      "countries": [
+        "BE",
+        "UK"
+      ],
+      "candidates": [
+        {
+          "queries": [
+            [
+              "BE",
+              "GB"
+            ]
+          ],
+          "countries_from": [
+            "BE"
+          ],
+          "countries_to": [
+            "UK"
+          ],
+          "extra_countries": 0,
+          "name": "BE->GB"
+        }
+      ]
+    },
+    {
+      "countries": [
+        "BG",
+        "EL"
+      ],
+      "candidates": [
+        {
+          "queries": [
+            [
+              "BG",
+              "GR"
+            ]
+          ],
+          "countries_from": [
+            "BG"
+          ],
+          "countries_to": [
+            "EL"
+          ],
+          "extra_countries": 0,
+          "name": "BG->GR"
+        }
+      ]
+    },
+    {
+      "countries": [
+        "BG",
+        "RO"
+      ],
+      "candidates": [
+        {
+          "queries": [
+            [
+              "BG",
+              "RO"
+            ]
+          ],
+          "countries_from": [
+            "BG"
+          ],
+          "countries_to": [
+            "RO"
+          ],
+          "extra_countries": 0,
+          "name": "BG->RO"
+        }
+      ]
+    },
+    {
+      "countries": [
+        "CH",
+        "DE"
+      ],
+      "candidates": [
+        {
+          "queries": [
+            [
+              "CH",
+              "DE_TRANSNET"
+            ],
+            [
+              "CH",
+              "DE_AMPRION"
+            ]
+          ],
+          "countries_from": [
+            "CH"
+          ],
+          "countries_to": [
+            "DE"
+          ],
+          "extra_countries": 0,
+          "name": "CH->DE_TRANSNET + CH->DE_AMPRION"
+        },
+        {
+          "queries": [
+            [
+              "CH",
+              "DE_LU"
+            ]
+          ],
+          "countries_from": [
+            "CH"
+          ],
+          "countries_to": [
+            "DE",
+            "LU"
+          ],
+          "extra_countries": 1,
+          "name": "CH->DE_LU"
+        },
+        {
+          "queries": [
+            [
+              "CH",
+              "DE_AT_LU"
+            ]
+          ],
+          "countries_from": [
+            "CH"
+          ],
+          "countries_to": [
+            "AT",
+            "DE",
+            "LU"
+          ],
+          "extra_countries": 2,
+          "name": "CH->DE_AT_LU"
+        }
+      ]
+    },
+    {
+      "countries": [
+        "CH",
+        "FR"
+      ],
+      "candidates": [
+        {
+          "queries": [
+            [
+              "CH",
+              "FR"
+            ]
+          ],
+          "countries_from": [
+            "CH"
+          ],
+          "countries_to": [
+            "FR"
+          ],
+          "extra_countries": 0,
+          "name": "CH->FR"
+        }
+      ]
+    },
+    {
+      "countries": [
+        "CH",
+        "IT"
+      ],
+      "candidates": [
+        {
+          "queries": [
+            [
+              "CH",
+              "IT"
+            ]
+          ],
+          "countries_from": [
+            "CH"
+          ],
+          "countries_to": [
+            "IT"
+          ],
+          "extra_countries": 0,
+          "name": "CH->IT"
+        },
+        {
+          "queries": [
+            [
+              "CH",
+              "IT_NORD"
+            ]
+          ],
+          "countries_from": [
+            "CH"
+          ],
+          "countries_to": [
+            "IT"
+          ],
+          "extra_countries": 0,
+          "name": "CH->IT_NORD"
+        },
+        {
+          "queries": [
+            [
+              "CH",
+              "IT_NORD_CH"
+            ]
+          ],
+          "countries_from": [
+            "CH"
+          ],
+          "countries_to": [
+            "IT"
+          ],
+          "extra_countries": 0,
+          "name": "CH->IT_NORD_CH"
+        }
+      ]
+    },
+    {
+      "countries": [
+        "CZ",
+        "DE"
+      ],
+      "candidates": [
+        {
+          "queries": [
+            [
+              "CZ",
+              "DE_TENNET"
+            ],
+            [
+              "CZ",
+              "DE_50HZ"
+            ]
+          ],
+          "countries_from": [
+            "CZ"
+          ],
+          "countries_to": [
+            "DE"
+          ],
+          "extra_countries": 0,
+          "name": "CZ->DE_TENNET + CZ->DE_50HZ"
+        },
+        {
+          "queries": [
+            [
+              "CZ",
+              "DE_LU"
+            ]
+          ],
+          "countries_from": [
+            "CZ"
+          ],
+          "countries_to": [
+            "DE",
+            "LU"
+          ],
+          "extra_countries": 1,
+          "name": "CZ->DE_LU"
+        },
+        {
+          "queries": [
+            [
+              "PL_CZ",
+              "DE_50HZ"
+            ]
+          ],
+          "countries_from": [
+            "CZ",
+            "PL"
+          ],
+          "countries_to": [
+            "DE"
+          ],
+          "extra_countries": 1,
+          "name": "PL_CZ->DE_50HZ"
+        },
+        {
+          "queries": [
+            [
+              "CZ",
+              "DE_AT_LU"
+            ]
+          ],
+          "countries_from": [
+            "CZ"
+          ],
+          "countries_to": [
+            "AT",
+            "DE",
+            "LU"
+          ],
+          "extra_countries": 2,
+          "name": "CZ->DE_AT_LU"
+        }
+      ]
+    },
+    {
+      "countries": [
+        "CZ",
+        "PL"
+      ],
+      "candidates": [
+        {
+          "queries": [
+            [
+              "CZ",
+              "PL"
+            ]
+          ],
+          "countries_from": [
+            "CZ"
+          ],
+          "countries_to": [
+            "PL"
+          ],
+          "extra_countries": 0,
+          "name": "CZ->PL"
+        },
+        {
+          "queries": [
+            [
+              "CZ_DE_SK",
+              "PL"
+            ]
+          ],
+          "countries_from": [
+            "CZ",
+            "DE",
+            "SK"
+          ],
+          "countries_to": [
+            "PL"
+          ],
+          "extra_countries": 2,
+          "name": "CZ_DE_SK->PL"
+        }
+      ]
+    },
+    {
+      "countries": [
+        "CZ",
+        "SK"
+      ],
+      "candidates": [
+        {
+          "queries": [
+            [
+              "CZ",
+              "SK"
+            ]
+          ],
+          "countries_from": [
+            "CZ"
+          ],
+          "countries_to": [
+            "SK"
+          ],
+          "extra_countries": 0,
+          "name": "CZ->SK"
+        }
+      ]
+    },
+    {
+      "countries": [
+        "DE",
+        "DK"
+      ],
+      "candidates": [
+        {
+          "queries": [
+            [
+              "DE_TENNET",
+              "DK_CA"
+            ],
+            [
+              "DE_50HZ",
+              "DK_CA"
+            ]
+          ],
+          "countries_from": [
+            "DE"
+          ],
+          "countries_to": [
+            "DK"
+          ],
+          "extra_countries": 0,
+          "name": "DE_TENNET->DK_CA + DE_50HZ->DK_CA"
+        },
+        {
+          "queries": [
+            [
+              "DE_LU",
+              "DK_1"
+            ],
+            [
+              "DE_LU",
+              "DK_2"
+            ]
+          ],
+          "countries_from": [
+            "DE",
+            "LU"
+          ],
+          "countries_to": [
+            "DK"
+          ],
+          "extra_countries": 1,
+          "name": "DE_LU->DK_1 + DE_LU->DK_2"
+        },
+        {
+          "queries": [
+            [
+              "DE_AT_LU",
+              "DK_1"
+            ],
+            [
+              "DE_AT_LU",
+              "DK_2"
+            ]
+          ],
+          "countries_from": [
+            "AT",
+            "DE",
+            "LU"
+          ],
+          "countries_to": [
+            "DK"
+          ],
+          "extra_countries": 2,
+          "name": "DE_AT_LU->DK_1 + DE_AT_LU->DK_2"
+        }
+      ]
+    },
+    {
+      "countries": [
+        "DE",
+        "FR"
+      ],
+      "candidates": [
+        {
+          "queries": [
+            [
+              "DE_TRANSNET",
+              "FR"
+            ],
+            [
+              "DE_AMPRION",
+              "FR"
+            ]
+          ],
+          "countries_from": [
+            "DE"
+          ],
+          "countries_to": [
+            "FR"
+          ],
+          "extra_countries": 0,
+          "name": "DE_TRANSNET->FR + DE_AMPRION->FR"
+        },
+        {
+          "queries": [
+            [
+              "DE_LU",
+              "FR"
+            ]
+          ],
+          "countries_from": [
+            "DE",
+            "LU"
+          ],
+          "countries_to": [
+            "FR"
+          ],
+          "extra_countries": 1,
+          "name": "DE_LU->FR"
+        },
+        {
+          "queries": [
+            [
+              "DE_AT_LU",
+              "FR"
+            ]
+          ],
+          "countries_from": [
+            "AT",
+            "DE",
+            "LU"
+          ],
+          "countries_to": [
+            "FR"
+          ],
+          "extra_countries": 2,
+          "name": "DE_AT_LU->FR"
+        }
+      ]
+    },
+    {
+      "countries": [
+        "DE",
+        "LU"
+      ],
+      "candidates": [
+        {
+          "queries": [
+            [
+              "DE_AMPRION",
+              "LU"
+            ]
+          ],
+          "countries_from": [
+            "DE"
+          ],
+          "countries_to": [
+            "LU"
+          ],
+          "extra_countries": 0,
+          "name": "DE_AMPRION->LU"
+        }
+      ]
+    },
+    {
+      "countries": [
+        "DE",
+        "NL"
+      ],
+      "candidates": [
+        {
+          "queries": [
+            [
+              "DE_TENNET",
+              "NL"
+            ],
+            [
+              "DE_AMPRION",
+              "NL"
+            ]
+          ],
+          "countries_from": [
+            "DE"
+          ],
+          "countries_to": [
+            "NL"
+          ],
+          "extra_countries": 0,
+          "name": "DE_TENNET->NL + DE_AMPRION->NL"
+        },
+        {
+          "queries": [
+            [
+              "DE_LU",
+              "NL"
+            ]
+          ],
+          "countries_from": [
+            "DE",
+            "LU"
+          ],
+          "countries_to": [
+            "NL"
+          ],
+          "extra_countries": 1,
+          "name": "DE_LU->NL"
+        },
+        {
+          "queries": [
+            [
+              "DE_AT_LU",
+              "NL"
+            ]
+          ],
+          "countries_from": [
+            "AT",
+            "DE",
+            "LU"
+          ],
+          "countries_to": [
+            "NL"
+          ],
+          "extra_countries": 2,
+          "name": "DE_AT_LU->NL"
+        }
+      ]
+    },
+    {
+      "countries": [
+        "DE",
+        "NO"
+      ],
+      "candidates": [
+        {
+          "queries": [
+            [
+              "DE_TENNET",
+              "NO"
+            ]
+          ],
+          "countries_from": [
+            "DE"
+          ],
+          "countries_to": [
+            "NO"
+          ],
+          "extra_countries": 0,
+          "name": "DE_TENNET->NO"
+        },
+        {
+          "queries": [
+            [
+              "DE_LU",
+              "NO_2"
+            ]
+          ],
+          "countries_from": [
+            "DE",
+            "LU"
+          ],
+          "countries_to": [
+            "NO"
+          ],
+          "extra_countries": 1,
+          "name": "DE_LU->NO_2"
+        }
+      ]
+    },
+    {
+      "countries": [
+        "DE",
+        "PL"
+      ],
+      "candidates": [
+        {
+          "queries": [
+            [
+              "DE_50HZ",
+              "PL"
+            ]
+          ],
+          "countries_from": [
+            "DE"
+          ],
+          "countries_to": [
+            "PL"
+          ],
+          "extra_countries": 0,
+          "name": "DE_50HZ->PL"
+        },
+        {
+          "queries": [
+            [
+              "DE_50HZ",
+              "PL_CZ"
+            ]
+          ],
+          "countries_from": [
+            "DE"
+          ],
+          "countries_to": [
+            "CZ",
+            "PL"
+          ],
+          "extra_countries": 1,
+          "name": "DE_50HZ->PL_CZ"
+        },
+        {
+          "queries": [
+            [
+              "DE_LU",
+              "PL"
+            ]
+          ],
+          "countries_from": [
+            "DE",
+            "LU"
+          ],
+          "countries_to": [
+            "PL"
+          ],
+          "extra_countries": 1,
+          "name": "DE_LU->PL"
+        },
+        {
+          "queries": [
+            [
+              "CZ_DE_SK",
+              "PL"
+            ]
+          ],
+          "countries_from": [
+            "CZ",
+            "DE",
+            "SK"
+          ],
+          "countries_to": [
+            "PL"
+          ],
+          "extra_countries": 2,
+          "name": "CZ_DE_SK->PL"
+        },
+        {
+          "queries": [
+            [
+              "DE_AT_LU",
+              "PL"
+            ]
+          ],
+          "countries_from": [
+            "AT",
+            "DE",
+            "LU"
+          ],
+          "countries_to": [
+            "PL"
+          ],
+          "extra_countries": 2,
+          "name": "DE_AT_LU->PL"
+        }
+      ]
+    },
+    {
+      "countries": [
+        "DE",
+        "SE"
+      ],
+      "candidates": [
+        {
+          "queries": [
+            [
+              "DE_TENNET",
+              "SE"
+            ]
+          ],
+          "countries_from": [
+            "DE"
+          ],
+          "countries_to": [
+            "SE"
+          ],
+          "extra_countries": 0,
+          "name": "DE_TENNET->SE"
+        },
+        {
+          "queries": [
+            [
+              "DE_LU",
+              "SE_4"
+            ]
+          ],
+          "countries_from": [
+            "DE",
+            "LU"
+          ],
+          "countries_to": [
+            "SE"
+          ],
+          "extra_countries": 1,
+          "name": "DE_LU->SE_4"
+        },
+        {
+          "queries": [
+            [
+              "DE_AT_LU",
+              "SE_4"
+            ]
+          ],
+          "countries_from": [
+            "AT",
+            "DE",
+            "LU"
+          ],
+          "countries_to": [
+            "SE"
+          ],
+          "extra_countries": 2,
+          "name": "DE_AT_LU->SE_4"
+        }
+      ]
+    },
+    {
+      "countries": [
+        "DK",
+        "NL"
+      ],
+      "candidates": [
+        {
+          "queries": [
+            [
+              "DK_1",
+              "NL"
+            ],
+            [
+              "DK_2",
+              "NL"
+            ]
+          ],
+          "countries_from": [
+            "DK"
+          ],
+          "countries_to": [
+            "NL"
+          ],
+          "extra_countries": 0,
+          "name": "DK_1->NL + DK_2->NL"
+        },
+        {
+          "queries": [
+            [
+              "DK_CA",
+              "NL"
+            ]
+          ],
+          "countries_from": [
+            "DK"
+          ],
+          "countries_to": [
+            "NL"
+          ],
+          "extra_countries": 0,
+          "name": "DK_CA->NL"
+        }
+      ]
+    },
+    {
+      "countries": [
+        "DK",
+        "NO"
+      ],
+      "candidates": [
+        {
+          "queries": [
+            [
+              "DK_1",
+              "NO_2"
+            ]
+          ],
+          "countries_from": [
+            "DK"
+          ],
+          "countries_to": [
+            "NO"
+          ],
+          "extra_countries": 0,
+          "name": "DK_1->NO_2"
+        },
+        {
+          "queries": [
+            [
+              "DK_CA",
+              "NO"
+            ]
+          ],
+          "countries_from": [
+            "DK"
+          ],
+          "countries_to": [
+            "NO"
+          ],
+          "extra_countries": 0,
+          "name": "DK_CA->NO"
+        }
+      ]
+    },
+    {
+      "countries": [
+        "DK",
+        "SE"
+      ],
+      "candidates": [
+        {
+          "queries": [
+            [
+              "DK_1",
+              "SE_3"
+            ],
+            [
+              "DK_2",
+              "SE_4"
+            ]
+          ],
+          "countries_from": [
+            "DK"
+          ],
+          "countries_to": [
+            "SE"
+          ],
+          "extra_countries": 0,
+          "name": "DK_1->SE_3 + DK_2->SE_4"
+        },
+        {
+          "queries": [
+            [
+              "DK_CA",
+              "SE"
+            ]
+          ],
+          "countries_from": [
+            "DK"
+          ],
+          "countries_to": [
+            "SE"
+          ],
+          "extra_countries": 0,
+          "name": "DK_CA->SE"
+        },
+        {
+          "queries": [
+            [
+              "DK_1_NO_1",
+              "SE_3",
+              1
+            ],
+            [
+              "NO_1",
+              "SE_3",
+              -1
+            ],
+            [
+              "DK_2",
+              "SE_4"
+            ]
+          ],
+          "countries_from": [
+            "DK"
+          ],
+          "countries_to": [
+            "SE"
+          ],
+          "extra_countries": 1,
+          "name": "DK_1_NO_1->SE_3 - NO_1->SE_3 + DK_2->SE_4"
+        }
+      ]
+    },
+    {
+      "countries": [
+        "DK",
+        "UK"
+      ],
+      "candidates": [
+        {
+          "queries": [
+            [
+              "DK_1",
+              "GB"
+            ]
+          ],
+          "countries_from": [
+            "DK"
+          ],
+          "countries_to": [
+            "UK"
+          ],
+          "extra_countries": 0,
+          "name": "DK_1->GB"
+        },
+        {
+          "queries": [
+            [
+              "DK_CA",
+              "GB"
+            ]
+          ],
+          "countries_from": [
+            "DK"
+          ],
+          "countries_to": [
+            "UK"
+          ],
+          "extra_countries": 0,
+          "name": "DK_CA->GB"
+        }
+      ]
+    },
+    {
+      "countries": [
+        "EE",
+        "FI"
+      ],
+      "candidates": [
+        {
+          "queries": [
+            [
+              "EE",
+              "FI"
+            ]
+          ],
+          "countries_from": [
+            "EE"
+          ],
+          "countries_to": [
+            "FI"
+          ],
+          "extra_countries": 0,
+          "name": "EE->FI"
+        }
+      ]
+    },
+    {
+      "countries": [
+        "EE",
+        "LV"
+      ],
+      "candidates": [
+        {
+          "queries": [
+            [
+              "EE",
+              "LV"
+            ]
+          ],
+          "countries_from": [
+            "EE"
+          ],
+          "countries_to": [
+            "LV"
+          ],
+          "extra_countries": 0,
+          "name": "EE->LV"
+        }
+      ]
+    },
+    {
+      "countries": [
+        "EL",
+        "IT"
+      ],
+      "candidates": [
+        {
+          "queries": [
+            [
+              "GR",
+              "IT"
+            ]
+          ],
+          "countries_from": [
+            "EL"
+          ],
+          "countries_to": [
+            "IT"
+          ],
+          "extra_countries": 0,
+          "name": "GR->IT"
+        },
+        {
+          "queries": [
+            [
+              "GR",
+              "IT_BRNN"
+            ],
+            [
+              "GR",
+              "IT_SUD"
+            ]
+          ],
+          "countries_from": [
+            "EL"
+          ],
+          "countries_to": [
+            "IT"
+          ],
+          "extra_countries": 0,
+          "name": "GR->IT_BRNN + GR->IT_SUD"
+        },
+        {
+          "queries": [
+            [
+              "GR",
+              "IT_GR"
+            ]
+          ],
+          "countries_from": [
+            "EL"
+          ],
+          "countries_to": [
+            "IT"
+          ],
+          "extra_countries": 0,
+          "name": "GR->IT_GR"
+        }
+      ]
+    },
+    {
+      "countries": [
+        "ES",
+        "FR"
+      ],
+      "candidates": [
+        {
+          "queries": [
+            [
+              "ES",
+              "FR"
+            ]
+          ],
+          "countries_from": [
+            "ES"
+          ],
+          "countries_to": [
+            "FR"
+          ],
+          "extra_countries": 0,
+          "name": "ES->FR"
+        }
+      ]
+    },
+    {
+      "countries": [
+        "ES",
+        "PT"
+      ],
+      "candidates": [
+        {
+          "queries": [
+            [
+              "ES",
+              "PT"
+            ]
+          ],
+          "countries_from": [
+            "ES"
+          ],
+          "countries_to": [
+            "PT"
+          ],
+          "extra_countries": 0,
+          "name": "ES->PT"
+        }
+      ]
+    },
+    {
+      "countries": [
+        "FI",
+        "NO"
+      ],
+      "candidates": [
+        {
+          "queries": [
+            [
+              "FI",
+              "NO"
+            ]
+          ],
+          "countries_from": [
+            "FI"
+          ],
+          "countries_to": [
+            "NO"
+          ],
+          "extra_countries": 0,
+          "name": "FI->NO"
+        },
+        {
+          "queries": [
+            [
+              "FI",
+              "NO_4"
+            ]
+          ],
+          "countries_from": [
+            "FI"
+          ],
+          "countries_to": [
+            "NO"
+          ],
+          "extra_countries": 0,
+          "name": "FI->NO_4"
+        }
+      ]
+    },
+    {
+      "countries": [
+        "FI",
+        "SE"
+      ],
+      "candidates": [
+        {
+          "queries": [
+            [
+              "FI",
+              "SE"
+            ]
+          ],
+          "countries_from": [
+            "FI"
+          ],
+          "countries_to": [
+            "SE"
+          ],
+          "extra_countries": 0,
+          "name": "FI->SE"
+        },
+        {
+          "queries": [
+            [
+              "FI",
+              "SE_1"
+            ],
+            [
+              "FI",
+              "SE_3"
+            ]
+          ],
+          "countries_from": [
+            "FI"
+          ],
+          "countries_to": [
+            "SE"
+          ],
+          "extra_countries": 0,
+          "name": "FI->SE_1 + FI->SE_3"
+        }
+      ]
+    },
+    {
+      "countries": [
+        "FR",
+        "IT"
+      ],
+      "candidates": [
+        {
+          "queries": [
+            [
+              "FR",
+              "IT"
+            ]
+          ],
+          "countries_from": [
+            "FR"
+          ],
+          "countries_to": [
+            "IT"
+          ],
+          "extra_countries": 0,
+          "name": "FR->IT"
+        },
+        {
+          "queries": [
+            [
+              "FR",
+              "IT_NORD"
+            ]
+          ],
+          "countries_from": [
+            "FR"
+          ],
+          "countries_to": [
+            "IT"
+          ],
+          "extra_countries": 0,
+          "name": "FR->IT_NORD"
+        },
+        {
+          "queries": [
+            [
+              "FR",
+              "IT_NORD_FR"
+            ]
+          ],
+          "countries_from": [
+            "FR"
+          ],
+          "countries_to": [
+            "IT"
+          ],
+          "extra_countries": 0,
+          "name": "FR->IT_NORD_FR"
+        }
+      ]
+    },
+    {
+      "countries": [
+        "FR",
+        "LU"
+      ],
+      "candidates": [
+        {
+          "queries": [
+            [
+              "FR",
+              "DE_LU"
+            ]
+          ],
+          "countries_from": [
+            "FR"
+          ],
+          "countries_to": [
+            "DE",
+            "LU"
+          ],
+          "extra_countries": 1,
+          "name": "FR->DE_LU"
+        },
+        {
+          "queries": [
+            [
+              "FR",
+              "DE_AT_LU"
+            ]
+          ],
+          "countries_from": [
+            "FR"
+          ],
+          "countries_to": [
+            "AT",
+            "DE",
+            "LU"
+          ],
+          "extra_countries": 2,
+          "name": "FR->DE_AT_LU"
+        }
+      ]
+    },
+    {
+      "countries": [
+        "FR",
+        "UK"
+      ],
+      "candidates": [
+        {
+          "queries": [
+            [
+              "FR",
+              "GB"
+            ]
+          ],
+          "countries_from": [
+            "FR"
+          ],
+          "countries_to": [
+            "UK"
+          ],
+          "extra_countries": 0,
+          "name": "FR->GB"
+        },
+        {
+          "queries": [
+            [
+              "FR",
+              "GB_IFA"
+            ],
+            [
+              "FR",
+              "GB_ELECLINK"
+            ],
+            [
+              "FR",
+              "GB_IFA2"
+            ]
+          ],
+          "countries_from": [
+            "FR"
+          ],
+          "countries_to": [
+            "UK"
+          ],
+          "extra_countries": 0,
+          "name": "FR->GB_IFA + FR->GB_ELECLINK + FR->GB_IFA2"
+        }
+      ]
+    },
+    {
+      "countries": [
+        "HR",
+        "HU"
+      ],
+      "candidates": [
+        {
+          "queries": [
+            [
+              "HR",
+              "HU"
+            ]
+          ],
+          "countries_from": [
+            "HR"
+          ],
+          "countries_to": [
+            "HU"
+          ],
+          "extra_countries": 0,
+          "name": "HR->HU"
+        }
+      ]
+    },
+    {
+      "countries": [
+        "HR",
+        "SI"
+      ],
+      "candidates": [
+        {
+          "queries": [
+            [
+              "HR",
+              "SI"
+            ]
+          ],
+          "countries_from": [
+            "HR"
+          ],
+          "countries_to": [
+            "SI"
+          ],
+          "extra_countries": 0,
+          "name": "HR->SI"
+        }
+      ]
+    },
+    {
+      "countries": [
+        "HU",
+        "RO"
+      ],
+      "candidates": [
+        {
+          "queries": [
+            [
+              "HU",
+              "RO"
+            ]
+          ],
+          "countries_from": [
+            "HU"
+          ],
+          "countries_to": [
+            "RO"
+          ],
+          "extra_countries": 0,
+          "name": "HU->RO"
+        }
+      ]
+    },
+    {
+      "countries": [
+        "HU",
+        "SI"
+      ],
+      "candidates": [
+        {
+          "queries": [
+            [
+              "HU",
+              "SI"
+            ]
+          ],
+          "countries_from": [
+            "HU"
+          ],
+          "countries_to": [
+            "SI"
+          ],
+          "extra_countries": 0,
+          "name": "HU->SI"
+        }
+      ]
+    },
+    {
+      "countries": [
+        "HU",
+        "SK"
+      ],
+      "candidates": [
+        {
+          "queries": [
+            [
+              "HU",
+              "SK"
+            ]
+          ],
+          "countries_from": [
+            "HU"
+          ],
+          "countries_to": [
+            "SK"
+          ],
+          "extra_countries": 0,
+          "name": "HU->SK"
+        }
+      ]
+    },
+    {
+      "countries": [
+        "IE",
+        "UK"
+      ],
+      "candidates": [
+        {
+          "queries": [
+            [
+              "IE",
+              "NIE"
+            ],
+            [
+              "IE",
+              "GB"
+            ]
+          ],
+          "countries_from": [
+            "IE"
+          ],
+          "countries_to": [
+            "UK"
+          ],
+          "extra_countries": 0,
+          "name": "IE->NIE + IE->GB"
+        },
+        {
+          "queries": [
+            [
+              "IE_SEM",
+              "GB"
+            ]
+          ],
+          "countries_from": [
+            "IE",
+            "UK"
+          ],
+          "countries_to": [
+            "UK"
+          ],
+          "extra_countries": 1,
+          "name": "IE_SEM->GB"
+        }
+      ]
+    },
+    {
+      "countries": [
+        "IT",
+        "SI"
+      ],
+      "candidates": [
+        {
+          "queries": [
+            [
+              "IT",
+              "SI"
+            ]
+          ],
+          "countries_from": [
+            "IT"
+          ],
+          "countries_to": [
+            "SI"
+          ],
+          "extra_countries": 0,
+          "name": "IT->SI"
+        },
+        {
+          "queries": [
+            [
+              "IT_NORD",
+              "SI"
+            ]
+          ],
+          "countries_from": [
+            "IT"
+          ],
+          "countries_to": [
+            "SI"
+          ],
+          "extra_countries": 0,
+          "name": "IT_NORD->SI"
+        },
+        {
+          "queries": [
+            [
+              "IT_NORD_SI",
+              "SI"
+            ]
+          ],
+          "countries_from": [
+            "IT"
+          ],
+          "countries_to": [
+            "SI"
+          ],
+          "extra_countries": 0,
+          "name": "IT_NORD_SI->SI"
+        }
+      ]
+    },
+    {
+      "countries": [
+        "LT",
+        "LV"
+      ],
+      "candidates": [
+        {
+          "queries": [
+            [
+              "LT",
+              "LV"
+            ]
+          ],
+          "countries_from": [
+            "LT"
+          ],
+          "countries_to": [
+            "LV"
+          ],
+          "extra_countries": 0,
+          "name": "LT->LV"
+        }
+      ]
+    },
+    {
+      "countries": [
+        "LT",
+        "PL"
+      ],
+      "candidates": [
+        {
+          "queries": [
+            [
+              "LT",
+              "PL"
+            ]
+          ],
+          "countries_from": [
+            "LT"
+          ],
+          "countries_to": [
+            "PL"
+          ],
+          "extra_countries": 0,
+          "name": "LT->PL"
+        }
+      ]
+    },
+    {
+      "countries": [
+        "LT",
+        "SE"
+      ],
+      "candidates": [
+        {
+          "queries": [
+            [
+              "LT",
+              "SE"
+            ]
+          ],
+          "countries_from": [
+            "LT"
+          ],
+          "countries_to": [
+            "SE"
+          ],
+          "extra_countries": 0,
+          "name": "LT->SE"
+        },
+        {
+          "queries": [
+            [
+              "LT",
+              "SE_4"
+            ]
+          ],
+          "countries_from": [
+            "LT"
+          ],
+          "countries_to": [
+            "SE"
+          ],
+          "extra_countries": 0,
+          "name": "LT->SE_4"
+        }
+      ]
+    },
+    {
+      "countries": [
+        "NL",
+        "NO"
+      ],
+      "candidates": [
+        {
+          "queries": [
+            [
+              "NL",
+              "NO"
+            ]
+          ],
+          "countries_from": [
+            "NL"
+          ],
+          "countries_to": [
+            "NO"
+          ],
+          "extra_countries": 0,
+          "name": "NL->NO"
+        },
+        {
+          "queries": [
+            [
+              "NL",
+              "NO_2"
+            ]
+          ],
+          "countries_from": [
+            "NL"
+          ],
+          "countries_to": [
+            "NO"
+          ],
+          "extra_countries": 0,
+          "name": "NL->NO_2"
+        }
+      ]
+    },
+    {
+      "countries": [
+        "NL",
+        "UK"
+      ],
+      "candidates": [
+        {
+          "queries": [
+            [
+              "NL",
+              "GB"
+            ]
+          ],
+          "countries_from": [
+            "NL"
+          ],
+          "countries_to": [
+            "UK"
+          ],
+          "extra_countries": 0,
+          "name": "NL->GB"
+        }
+      ]
+    },
+    {
+      "countries": [
+        "NO",
+        "SE"
+      ],
+      "candidates": [
+        {
+          "queries": [
+            [
+              "NO",
+              "SE"
+            ]
+          ],
+          "countries_from": [
+            "NO"
+          ],
+          "countries_to": [
+            "SE"
+          ],
+          "extra_countries": 0,
+          "name": "NO->SE"
+        },
+        {
+          "queries": [
+            [
+              "NO_1",
+              "SE_3"
+            ],
+            [
+              "NO_3",
+              "SE_2"
+            ],
+            [
+              "NO_4",
+              "SE_1"
+            ],
+            [
+              "NO_4",
+              "SE_2"
+            ]
+          ],
+          "countries_from": [
+            "NO"
+          ],
+          "countries_to": [
+            "SE"
+          ],
+          "extra_countries": 0,
+          "name": "NO_1->SE_3 + NO_3->SE_2 + NO_4->SE_1 + NO_4->SE_2"
+        },
+        {
+          "queries": [
+            [
+              "DK_1_NO_1",
+              "SE_3",
+              1
+            ],
+            [
+              "DK_1",
+              "SE_3",
+              -1
+            ],
+            [
+              "NO_3",
+              "SE_2"
+            ],
+            [
+              "NO_4",
+              "SE_1"
+            ],
+            [
+              "NO_4",
+              "SE_2"
+            ]
+          ],
+          "countries_from": [
+            "NO"
+          ],
+          "countries_to": [
+            "SE"
+          ],
+          "extra_countries": 1,
+          "name": "DK_1_NO_1->SE_3 - DK_1->SE_3 + NO_3->SE_2 + NO_4->SE_1 + NO_4->SE_2"
+        }
+      ]
+    },
+    {
+      "countries": [
+        "NO",
+        "UK"
+      ],
+      "candidates": [
+        {
+          "queries": [
+            [
+              "NO",
+              "GB"
+            ]
+          ],
+          "countries_from": [
+            "NO"
+          ],
+          "countries_to": [
+            "UK"
+          ],
+          "extra_countries": 0,
+          "name": "NO->GB"
+        },
+        {
+          "queries": [
+            [
+              "NO_2",
+              "GB"
+            ]
+          ],
+          "countries_from": [
+            "NO"
+          ],
+          "countries_to": [
+            "UK"
+          ],
+          "extra_countries": 0,
+          "name": "NO_2->GB"
+        }
+      ]
+    },
+    {
+      "countries": [
+        "PL",
+        "SE"
+      ],
+      "candidates": [
+        {
+          "queries": [
+            [
+              "PL",
+              "SE"
+            ]
+          ],
+          "countries_from": [
+            "PL"
+          ],
+          "countries_to": [
+            "SE"
+          ],
+          "extra_countries": 0,
+          "name": "PL->SE"
+        },
+        {
+          "queries": [
+            [
+              "PL",
+              "SE_4"
+            ]
+          ],
+          "countries_from": [
+            "PL"
+          ],
+          "countries_to": [
+            "SE"
+          ],
+          "extra_countries": 0,
+          "name": "PL->SE_4"
+        }
+      ]
+    },
+    {
+      "countries": [
+        "PL",
+        "SK"
+      ],
+      "candidates": [
+        {
+          "queries": [
+            [
+              "PL",
+              "SK"
+            ]
+          ],
+          "countries_from": [
+            "PL"
+          ],
+          "countries_to": [
+            "SK"
+          ],
+          "extra_countries": 0,
+          "name": "PL->SK"
+        },
+        {
+          "queries": [
+            [
+              "PL",
+              "CZ_DE_SK"
+            ]
+          ],
+          "countries_from": [
+            "PL"
+          ],
+          "countries_to": [
+            "CZ",
+            "DE",
+            "SK"
+          ],
+          "extra_countries": 2,
+          "name": "PL->CZ_DE_SK"
+        }
+      ]
+    }
+  ]
+}

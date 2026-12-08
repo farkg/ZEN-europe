@@ -23,6 +23,26 @@ import pandas as pd
 from zen_creator import AssumptionInformation, SourceInformation
 
 
+# ---------------- General numerical helpers --------------------
+
+def weighted_mean(values, weights):
+    """Return the weighted mean of equally ordered one-dimensional inputs.
+
+    Missing values must be handled by the caller.
+    """
+    values = np.asarray(values, dtype=float)
+    weights = np.asarray(weights, dtype=float)
+
+    if values.ndim != 1 or values.shape != weights.shape:
+        raise ValueError("Values and weights must be matching 1D inputs.")
+    if not np.isfinite(values).all() or not np.isfinite(weights).all():
+        raise ValueError("Values and weights must be finite.")
+    if (weights < 0).any() or weights.sum() <= 0:
+        raise ValueError("Weights must be nonnegative with a positive sum.")
+
+    return float(np.average(values, weights=weights))
+
+
 # ---------------- Shared core: no dataset reads ----------------
 
 def overlap_pieces(source_regions, target_regions):

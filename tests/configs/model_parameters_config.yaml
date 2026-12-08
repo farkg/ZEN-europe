@@ -1,0 +1,104 @@
+# Model configuration. Paths are relative to the repository root.
+# Only this inspection block belongs to the tester; the runner removes it
+# before validating the ordinary ZEN-europe configuration.
+inspection:
+  build: parameters  # all | elements | parameters | initialize
+  elements: []  # Used only with build: elements. Names from the configured model.
+  parameters: {
+    power_line: [capacity_existing, capacity_limit],
+    biomass: [availability_import]
+      }  # Used only with build: parameters. element_name: [parameter_name]
+
+# build: all builds every configured element and applies global scenarios.
+# build: elements builds every attribute of the listed elements.
+# build: parameters builds the listed attributes and any required dependencies.
+# build: initialize prepares the model structure without explicitly building attributes.
+# Initialization itself may load geometry and other structural data.
+source_path: ./data/raw_data
+settings:
+  region:
+    geometry_source: NUTS
+    selected_countries: [AT, BE, BG, CH, CZ, DE, DK, EE, EL, ES, FI, FR, HR, HU, IE, IT, LT, LU, LV, NL, "NO", PL, PT, RO, SE, SI, SK, UK]
+    NUTS0_countries: []
+    NUTS1_countries: [DE, IT]
+    NUTS2_countries: []
+    NUTS3_countries: []
+    include_nodes: []
+    exclude_nodes: [
+      "NO", NO0, NO0B, NO0B1, NO0B2, # Svalbard and Jan Mayen
+      FR, FRY, FRY1, FRY2, FRY3, FRY4, FRY5, FRY10, FRY20, FRY30, FRY40, FRY50, # French outermost regions
+      PT, PT2, PT3, PT20, PT30, PT200, PT300, # Azores and Madeira
+      ES, ES7, ES70, ES703, ES704, ES705, ES706, ES707, ES708, ES709, # Canary Islands
+      ES6, ES63, ES64, ES630, ES640, # Ceuta and Melilla
+    ]
+    check_nuts_gaps: true
+    resolve_nuts_overlaps: true
+    add_edges: []
+    remove_edges: []
+    node_coordinate_method: representative_point  # representative_point | centroid
+  # Model membership. To include biomass, add it to set_carriers.
+  # Sector presets can be used instead of listing technologies individually.
+  structure:
+    set_sectors: []
+    set_carriers: [electricity, biomass]
+    set_transport_technologies: [power_line]
+  time:
+    reference_year: 2026
+    last_year: 2050
+  # Optional data-source choices; omitted settings use registered defaults.
+  data_source:
+    use_monthly_entsoe_ntc: true
+    potential_capacity_power_line: tyndp # both | candidates | tyndp
+  investment:
+    use_existing_capacities: true
+    use_power_line_capacity_limit: true
+  # Biomass options: valid even while biomass is not included.
+  availability:
+    annual_cap_biomass_import: false
+  scenario:
+    sensitivity_biomass: false
+  cache:
+    overwrite_entsoe: false
+
+# Unit and interpolation definitions for generated model data.
+energy_system:
+  units:
+    base_units:
+      - hour
+      - GW
+      - km
+      - megatons
+      - megaEuro
+      - kilotCO2
+      - megavkm
+      - megatkm
+      - ktproduct
+    definitions:
+      Euro:
+        dimension: currency
+        aliases:
+          - EURO
+          - Eur
+      tCO2:
+        dimension: massCO2
+        aliases:
+          - tonCO2
+          - tonne_carbon
+      vkm:
+        dimension: mileage
+        aliases:
+          - vehicle_km
+          - vehicle_kilometer
+      tkm:
+        dimension: tonne_mileage
+        aliases:
+          - tonne_km
+          - tonne_kilometer
+      tproduct:
+        dimension: mass_product
+        aliases:
+          - tonproduct
+          - tonne_product
+  parameters_interpolation_off:
+    parameter_name:
+      - carbon_emissions_annual_limit
