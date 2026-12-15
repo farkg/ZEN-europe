@@ -17,17 +17,29 @@ CONFIG_PATH = "tests/configs/model_parameters_config.yaml"
 
 # Display and export controls. No files are exported with these defaults.
 SHOW_PLOTS = True
-SHOW_HISTOGRAMS = True
+SHOW_HISTOGRAMS = False
 SHOW_MAPS = True
+SHOW_TIME_SERIES = False
+
+MAP_TIME_REDUCTION = "mean"              # "mean" or "sum"
+TIME_SERIES_SPATIAL_REDUCTION = "sum"    # "mean" or "sum"
+
+# These affect node maps only. Uninspected entries are ignored.
+AREA_NORMALIZED_MAPS = {
+    "biomass.availability_import",
+}
+POPULATION_NORMALIZED_MAPS = {
+    "electricity.demand",
+}
 PRINT_SUMMARY = True
 PRINT_TABLES = False
-PRINT_EFFECTIVE_SETTINGS = False
-PRINT_DEFAULT_SETTINGS = False
+PRINT_EFFECTIVE_SETTINGS = True
+PRINT_DEFAULT_SETTINGS = True
 PLOT_YEAR = 2025
 # Optional slices: {"element.parameter": {"index_level": value}}
 PLOT_SELECTIONS = {}
 MERGE_EQUAL_REVERSE_EDGES = False
-MAX_MAP_EDGES = None       # Set to None to allow maps of any size.
+MAP_EXCLUDE_AT_OR_BELOW = 0.0  # Applied to displayed map values, after any normalization.
 EXPORT = "none"          # "none", "selected", or "model" (requires build: all).
 SAVE_PLOTS = False
 OUTPUT_DIRECTORY = "data/created_models/parameter_inspection"
@@ -48,6 +60,88 @@ def finish_figure(fig, output, name):
         fig.savefig(output / f"{name}.png", dpi=150)
     if not SHOW_PLOTS:
         plt.close(fig)
+
+
+def hourly_spatial_table(frame, model):
+    """Return hourly data with model nodes or edges as columns."""
+    if frame is None:
+        return None
+
+    data = frame.select_dtypes(include="number")
+    if data.empty or "time" not in data.index.names:
+        return None
+
+    if data.index.nlevels == 1:
+        table = data
+    elif (
+        data.index.nlevels == 2
+        and data.shape[1] == 1
+        and all(name is not None for name in data.index.names)
+    ):
+        spatial_level = next(
+            name for name in data.index.names if name != "time"
+        )
+        table = data.iloc[:, 0].unstack(spatial_level)
+    else:
+        return None
+
+    labels = set(table.columns)
+    if labels and labels <= set(model.spatial_representation.node_ids):
+        kind = "nodes"
+    elif labels and labels <= set(model.energy_system.set_edges.df.index):
+        kind = "edges"
+    else:
+        return None
+
+    table.attrs["spatial_domain"] = kind
+    return table
+
+
+def normalize_node_map(values, key, unit, model):
+    """Apply requested area and population normalization to a node map."""
+    if values.attrs.get("spatial_domain") != "nodes":
+        return values, unit
+
+    regions = model.spatial_representation.geometries.loc[values.index]
+    result = values.copy()
+
+    if key in AREA_NORMALIZED_MAPS:
+        area_km2 = regions.to_crs("ESRI:54009").area / 1e6
+        if (area_km2 <= 0).any():
+            raise ValueError(f"{key}: area normalization requires positive areas.")
+        result = result / area_km2
+        unit = f"({unit})/km²" if unit else "1/km²"
+
+    if key in POPULATION_NORMALIZED_MAPS:
+        from zen_europe.utils.spatial_reaggregation import population_reference
+
+        population, _, _, _ = population_reference(regions, model.source_path)
+        # Per-person values are undefined where mapped population is zero.
+        result = result / population.where(population > 0)
+        unit = f"({unit})/person" if unit else "1/person"
+
+    result.attrs = values.attrs.copy()
+    return result, unit
+
+
+def plot_scope_time_series(table, key, parameter, output, unit):
+    """Plot the spatial sum or mean of each hourly sample."""
+    import matplotlib.pyplot as plt
+
+    reduction = TIME_SERIES_SPATIAL_REDUCTION
+    if reduction == "sum":
+        values = table.sum(axis=1, min_count=1)
+    else:
+        values = table.mean(axis=1)
+
+    fig, ax = plt.subplots(figsize=(10, 4))
+    ax.plot(values.index, values.to_numpy(), linewidth=0.7)
+    ax.set(
+        title=f"{key}: spatial {reduction}",
+        xlabel="Hour",
+        ylabel=unit or "Value",
+    )
+    finish_figure(fig, output, f"{parameter}_time_series")
 
 
 def spatial_series(frame, default, element, model, year, selections):
@@ -102,30 +196,23 @@ def spatial_series(frame, default, element, model, year, selections):
     return values, None
 
 
-def plot_values(values, element, parameter, model, output, unit, max_edges):
+def plot_values(values, element, parameter, model, output, unit):
     import numpy as np
     import matplotlib.pyplot as plt
     from matplotlib.colors import Normalize
     from matplotlib.cm import ScalarMappable
     from matplotlib.patches import FancyArrowPatch
 
-    finite = values[np.isfinite(values)]
-    if finite.empty:
-        return 'No finite values for plotting.'
-    if SHOW_HISTOGRAMS:
-        fig, ax = plt.subplots(figsize=(7, 4))
-        ax.hist(finite.to_numpy(), bins=min(30, max(1, len(finite))), edgecolor='white')
-        ax.set(xlabel=f'{parameter} [{unit}]' if unit else parameter, ylabel='Count', title=element.name)
-        finish_figure(fig, output, f'{parameter}_histogram')
-    if not SHOW_MAPS or values.attrs.get('spatial_domain') == 'scalar':
-        return 'Scalar default: histogram shown; no spatial map.'
+    finite = values.loc[np.isfinite(values) & (values > MAP_EXCLUDE_AT_OR_BELOW)]
+    if values.attrs.get("spatial_domain") == "scalar":
+        return "Scalar default; no spatial map."
     regions = model.spatial_representation.geometries.to_crs('EPSG:3035')
     fig, ax = plt.subplots(figsize=(9, 8))
     if values.attrs.get('spatial_domain') == 'edges':
-        edges = model.energy_system.set_edges.df.reindex(finite.index)
-        if max_edges is not None and len(edges) > max_edges:
+        if finite.empty:
             plt.close(fig)
-            return f'Histogram shown; map omitted because {len(edges)} edges exceed max_map_edges.'
+            return "No edges exceed the map display threshold."
+        edges = model.energy_system.set_edges.df.reindex(finite.index)
         regions.boundary.plot(ax=ax, color='0.65', linewidth=.4)
         coordinates = model.energy_system.set_nodes.df
         points = gpd.GeoSeries(
@@ -183,14 +270,15 @@ def plot_values(values, element, parameter, model, output, unit, max_edges):
         fig.colorbar(ScalarMappable(norm=norm, cmap=cmap), ax=ax, label=unit or parameter, shrink=.65)
         ax.set_title(f"{element.name}: {parameter}")
     else:
-        regions.assign(value=values.reindex(regions.index)).plot(
-            column='value', ax=ax, legend=True, cmap='viridis', edgecolor='0.5', linewidth=.3,
-            missing_kwds={'color': 'lightgrey'},
-        )
+        # Draw every model region's boundary, including excluded values.
+        regions.boundary.plot(ax=ax, color="0.5", linewidth=0.3)
+        coloured = regions.loc[finite.index].assign(value=finite)
+        if not coloured.empty:
+            coloured.plot(column="value", ax=ax, legend=True, cmap="viridis", edgecolor="0.5", linewidth=0.3)
         ax.set_title(f'{element.name}: {parameter} [{unit}]')
     ax.set_axis_off()
     finish_figure(fig, output, f'{parameter}_map')
-    return 'Histogram and map prepared; plot values retain the source attribute unit.'
+    return None
 
 
 
@@ -216,6 +304,10 @@ def run():
         raise ValueError("inspection.build must be all, elements, parameters or initialize.")
     if EXPORT not in {"none", "selected", "model"}:
         raise ValueError("EXPORT must be none, selected or model.")
+    if MAP_TIME_REDUCTION not in {"mean", "sum"}:
+        raise ValueError("MAP_TIME_REDUCTION must be mean or sum.")
+    if TIME_SERIES_SPATIAL_REDUCTION not in {"mean", "sum"}:
+        raise ValueError("TIME_SERIES_SPATIAL_REDUCTION must be mean or sum.")
     if EXPORT == "model" and mode != "all":
         raise ValueError("A complete model export requires inspection.build: all.")
 
@@ -289,21 +381,94 @@ def run():
                 (folder / f"{name}_sources.md").write_text(attribute.sources_to_str(), encoding="utf-8")
             if PRINT_TABLES:
                 print(f"\n{key} [{attribute.unit}]; default={attribute.default_value}\n{frame}")
-            if (SHOW_PLOTS or SAVE_PLOTS) and (SHOW_HISTOGRAMS or SHOW_MAPS):
-                values, reason = spatial_series(frame, attribute.default_value, element, model,
-                                                PLOT_YEAR, PLOT_SELECTIONS.get(key, {}))
-                if reason:
-                    # Non-spatial numeric tables can still have a useful histogram.
-                    if SHOW_HISTOGRAMS and len(finite):
-                        import matplotlib.pyplot as plt
-                        fig, ax = plt.subplots(figsize=(7, 4))
-                        ax.hist(finite, bins=min(30, len(finite)))
-                        ax.set(title=key, xlabel=str(attribute.unit or "value"), ylabel="Count")
-                        finish_figure(fig, folder, f"{name}_histogram")
-                    print(f"{key}: {reason}")
-                else:
-                    plot_values(values, element, name, model, folder,
-                                str(attribute.unit or ""), MAX_MAP_EDGES)
+            if (SHOW_PLOTS or SAVE_PLOTS) and (
+                SHOW_HISTOGRAMS or SHOW_MAPS or SHOW_TIME_SERIES
+            ):
+                unit = str(attribute.unit or "")
+
+                # Histogram: all original finite values, before plot reductions.
+                histogram_values = finite
+                if frame is None and isinstance(
+                    attribute.default_value, (int, float)
+                ) and not isinstance(attribute.default_value, bool):
+                    histogram_values = np.asarray(
+                        [attribute.default_value], dtype=float
+                    )
+                    histogram_values = histogram_values[
+                        np.isfinite(histogram_values)
+                    ]
+
+                if SHOW_HISTOGRAMS and len(histogram_values):
+                    import matplotlib.pyplot as plt
+
+                    fig, ax = plt.subplots(figsize=(7, 4))
+                    ax.hist(
+                        histogram_values,
+                        bins=min(30, len(histogram_values)),
+                        edgecolor="white",
+                    )
+                    ax.set(
+                        title=f"{key}: all finite values",
+                        xlabel=unit or "Value",
+                        ylabel="Count",
+                    )
+                    finish_figure(fig, folder, f"{name}_histogram")
+
+                hourly = (
+                    hourly_spatial_table(frame, model)
+                    if SHOW_MAPS or SHOW_TIME_SERIES
+                    else None
+                )
+
+                if SHOW_TIME_SERIES and hourly is not None:
+                    plot_scope_time_series(
+                        hourly, key, name, folder, unit
+                    )
+
+                if SHOW_MAPS:
+                    map_unit = unit
+                    map_parameter = name
+
+                    if hourly is not None:
+                        if MAP_TIME_REDUCTION == "sum":
+                            values = hourly.sum(axis=0, min_count=1)
+                            map_unit = f"({unit}) h" if unit else "h"
+                        else:
+                            values = hourly.mean(axis=0)
+
+                        values.attrs["spatial_domain"] = (
+                            hourly.attrs["spatial_domain"]
+                        )
+                        map_parameter = (
+                            f"{name}_time_{MAP_TIME_REDUCTION}"
+                        )
+                        reason = None
+                    else:
+                        values, reason = spatial_series(
+                            frame,
+                            attribute.default_value,
+                            element,
+                            model,
+                            PLOT_YEAR,
+                            PLOT_SELECTIONS.get(key, {}),
+                        )
+
+                    if reason:
+                        print(f"{key}: {reason}")
+                    else:
+                        values, map_unit = normalize_node_map(
+                            values, key, map_unit, model
+                        )
+                        reason = plot_values(
+                            values,
+                            element,
+                            map_parameter,
+                            model,
+                            folder,
+                            map_unit,
+                        )
+                        if reason:
+                            print(f"{key}: {reason}")
     summary = pd.DataFrame(records)
     if PRINT_SUMMARY and not summary.empty:
         print(summary.to_string(index=False))

@@ -482,9 +482,8 @@ class JRCIDEES(Dataset[pd.DataFrame]):
             A pandas Series containing the demand data for the specified carrier.
         """
         data = self.data.copy()
-        common_countries = data.index.get_level_values("node").isin(
-            element.model.config.system.set_nodes
-        )
+        countries = (element.model.spatial_representation.geometries["country"].unique())
+        common_countries = data.index.get_level_values("node").isin(countries)
         data = data.loc[common_countries, element.settings.time.time_series_year]
         return data
 

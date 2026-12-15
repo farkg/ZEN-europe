@@ -13,6 +13,7 @@ test.py
 /data/raw_data/01-energy_system/eea_ghg_inventory/*.csv
 /data/raw_data/01-energy_system/global_carbon_budget/*.csv
 /data/raw_data/01-energy_system/worldbank_population/*.csv
+/data/raw_data/01-energy_system/connectivity/
 /data/raw_data/02-carrier/eurostat/*.feather
 /data/raw_data/02-carrier/eurostat/*.json
 /data/raw_data/02-carrier/fuel_prices/world_bank_pink_sheet_monthly.csv

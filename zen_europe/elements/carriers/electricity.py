@@ -27,8 +27,11 @@ class Electricity(Carrier):
         Return the demand for electricity.
 
         """
+        countries = (
+            self.model.spatial_representation.geometries["country"].drop_duplicates().tolist()
+        )
         electricity_demand_dataset = ElectricityDemand(
-            self.settings, self.model.config.system.set_nodes, self.source_path
+            self.settings, countries, self.source_path
         )
         attr = electricity_demand_dataset.get_demand(self)
         if self.settings.scenario.sensitivity_demand:

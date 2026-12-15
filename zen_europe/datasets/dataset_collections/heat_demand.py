@@ -91,7 +91,7 @@ class HeatDemand(DatasetCollection):
 
     def _calculate_demand(self, element: Element) -> pd.DataFrame:
         """
-        Calculate the heat demand.
+        Calculate national hourly useful heat demand for represented countries.
 
         """
 
@@ -101,9 +101,8 @@ class HeatDemand(DatasetCollection):
         bfe_dataset = cast(BFE, self.data["bfe"])
         energifaktanorge_dataset = cast(Energifaktanorge, self.data["energifaktanorge"])
         data_jrc = jrc_idees_dataset.get_demand(element)
-        missing_countries = pd.Index(element.model.config.system.set_nodes).difference(
-            data_jrc.index.get_level_values("node").unique()
-        )
+        countries = pd.Index(element.model.spatial_representation.geometries["country"].unique())
+        missing_countries = countries.difference(data_jrc.index.get_level_values("node").unique())
         for country in missing_countries:
             if country == "CH":
                 data = bfe_dataset.get_demand(element)

@@ -2,11 +2,12 @@
 # Only this inspection block belongs to the tester; the runner removes it
 # before validating the ordinary ZEN-europe configuration.
 inspection:
-  build: parameters  # all | elements | parameters | initialize
-  elements: []  # Used only with build: elements. Names from the configured model.
+  build: elements  # all | elements | parameters | initialize
+  elements: [electricity, power_line]  # Used only with build: elements. Names from the configured model.
   parameters: {
-    power_line: [capacity_existing, capacity_limit, transport_loss_factor_linear, capex_per_distance_transport, max_diffusion_rate],
-    biomass: [availability_import]
+    #power_line: [max_diffusion_rate], #[capacity_existing, capacity_limit, transport_loss_factor_linear, capex_per_distance_transport, max_diffusion_rate],
+    #biomass: [availability_import],
+    #electricity: [demand]
       }  # Used only with build: parameters. element_name: [parameter_name]
 
 # build: all builds every configured element and applies global scenarios.
@@ -17,11 +18,11 @@ inspection:
 source_path: ./data/raw_data
 settings:
   region:
-    geometry_source: NUTS0
+    geometry_source: NUTS
     selected_countries: [AT, BE, BG, CH, CZ, DE, DK, EE, EL, ES, FI, FR, HR, HU, IE, IT, LT, LU, LV, NL, "NO", PL, PT, RO, SE, SI, SK, UK]
     NUTS0_countries: []
-    NUTS1_countries: []
-    NUTS2_countries: []
+    NUTS1_countries: [DE, IT]
+    NUTS2_countries: [SE, FI, PL, RO, UK]
     NUTS3_countries: []
     include_nodes: []
     exclude_nodes: [
@@ -33,16 +34,17 @@ settings:
     ]
     check_nuts_gaps: true
     resolve_nuts_overlaps: true
-    add_edges: []
+    add_edges: [] # [[FI20, SE11], [SE11, FI20], [FI20, FI1C], [FI1C, FI20]]
     remove_edges: []
     node_coordinate_method: representative_point  # representative_point | centroid
   # Model membership. To include biomass, add it to set_carriers.
   # Sector presets can be used instead of listing technologies individually.
   structure:
-    set_sectors: []
-    set_carriers: [electricity, biomass]
-    set_transport_technologies: [power_line]
+    set_sectors: [electricity, gas]
+    set_carriers: [] # electricity, biomass
+    set_transport_technologies: [] # power_line
   time:
+    time_series_year: 2019
     reference_year: 2026
     last_year: 2050
   data_source:
@@ -51,7 +53,9 @@ settings:
   investment:
     use_existing_capacities: true
     use_power_line_capacity_limit: true
-    # max diffusion rate has system scope dependancies which causes it to fail for selective parameter tests.
+    # Diffusion calibration has system scope dependancies
+    # which may cause failures for selective parameter tests
+    # with a reduced model scope.
     use_diffusion_rates: false
     use_unbounded_market_share: false
     use_inf_spillover_rate: true
@@ -61,6 +65,7 @@ settings:
     sensitivity_biomass: false
   cache:
     overwrite_entsoe: false
+    overwrite_pan_european_climate_database: false
 
 # Unit and interpolation definitions for generated model data.
 energy_system:
